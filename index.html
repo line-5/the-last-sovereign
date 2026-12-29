@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"
+  /><title>The Last Sovereign · v0.08</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <canvas id="v"></canvas>
+  <header>
+    <div class="row" id="brand">
+      <svg viewBox="0 0 32 32"><path d="M3 9l6 6 7-11 7 11 6-6-4 14H7zM8 27h16M16 13v4" /></svg>
+      <div><strong>THE LAST SOVEREIGN</strong><small>최후의 통치자　 ·　 v0.08</small></div>
+    </div>
+    <div class="row">
+      <div id="clock"></div>
+      <div class="row" id="times"></div>
+    </div>
+    <div class="row">
+      <button onclick="save()" title="저장">
+        <svg viewBox="0 0 24 24"><path d="M3 3h14l4 4v14H3zM7 3v7h9V3M7 21v-7h10v7" /></svg></button
+      ><button onclick="menu.showModal()" title="게임 메뉴">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+      </button>
+    </div>
+  </header>
+  <div class="box" id="stockbar">
+    <button id="supply" onclick="council()">
+      <span>식량 <b id="foodAmt"></b></span><span>목재 <b id="amt1"></b></span
+      ><span>석재 <b id="amt2"></b></span><span>광물 <b id="amt3"></b></span>
+    </button>
+    <div class="row">
+      <span id="foodDay"></span><button id="traffic" onclick="council('logistics')"></button
+      ><button onclick="council('crew')">배치</button>
+    </div>
+  </div>
+  <div class="box row" id="royal">
+    <button id="desk" onclick="council('desk')"></button><button id="travel"></button>
+  </div>
+  <div class="box" id="endGame" hidden></div>
+  <dialog id="council">
+    <button style="float: right" onclick="$('council').close()">닫기</button>
+    <h2>왕국 관리</h2>
+    <div class="row" id="nav5">
+      <button value="stock" onclick="council()">비축고</button
+      ><button value="crew" onclick="council('crew')">일자리</button
+      ><button value="logistics" onclick="council('logistics')">운송·주거</button
+      ><button value="desk" onclick="council('desk')">집무실</button>
+    </div>
+    <div id="content5"></div>
+  </dialog>
+  <div id="note"></div>
+  <div id="tools" class="box row">
+    <button id="scan" onclick="scan()">◆ 자원</button
+    ><button
+      id="workbtn"
+      onclick="setBrush(brush == null ? 1 : null)"
+      title="우선 작업 구역 선택 (T)"
+    >
+      작업</button
+    ><button id="season" onclick="changeSeason((season + 1) % 4)" title="식생 계절 변경">
+      여름</button
+    ><button onclick="openBuild()">건설</button><button id="citizens">주민부</button>
+    <div id="legend" hidden></div>
+  </div>
+  <div class="box" id="brush" hidden>
+    <div class="row">
+      <button data-i="1" onclick="setBrush(1)">벌목</button
+      ><button data-i="2" onclick="setBrush(2)">채석</button
+      ><button data-i="3" onclick="setBrush(3)">채굴</button
+      ><button data-i="0" onclick="setBrush(0)">농사</button
+      ><button data-i="4" onclick="setBrush(4)">해제</button
+      ><button onclick="closeBrush()">닫기</button>
+    </div>
+    <div class="row"><small id="bHint"></small><button onclick="watchField()">밭 보기</button></div>
+  </div>
+  <div class="box" id="map">
+    <b>아르덴 군도</b> <span style="float: right; color: #b4c9cd">128 × 128</span
+    ><canvas id="mini" width="380" height="244"></canvas>
+  </div>
+  <div class="box" id="info">
+    <small id="kind"></small><strong id="who"></strong>
+    <div id="desc"></div>
+    <div id="stats"></div>
+    <button id="prioritize" hidden onclick="markWork(selected)">우선 작업지 지정</button
+    ><button id="detail">인물 · 가족 보기</button>
+  </div>
+  <div class="box row" id="bar">
+    <button onclick="home()" title="통치자 위치 보기 (F)">
+      <svg viewBox="0 0 24 24"><path d="M2 6l5 5 5-8 5 8 5-5-3 11H5zM6 21h12" /></svg> 왕 보기
+    </button>
+    <button id="scope" onclick="lens()" title="망원경 (Q)">
+      <svg viewBox="0 0 24 24">
+        <path d="M2 12l6-3 2 5-6 2zM8 8l11-6 4 9-12 4zM13 15l-4 7m4-7 5 7" />
+      </svg>
+      망원경
+    </button>
+    <button onclick="zoom(z / 1.3)">−</button><b id="mag"></b
+    ><button onclick="zoom(z * 1.3)">＋</button> <button onclick="help.showModal()">?</button>
+  </div>
+
+  <dialog id="book">
+    <button id="bookClose" style="float: right">닫기</button>
+    <h2 id="booktitle">아르덴 주민부</h2>
+    <small id="pop"></small>
+    <div class="row" id="tabs">
+      <button>주민 명부</button><button>연대기</button><button>추모록</button>
+    </div>
+    <div id="timePanel">
+      <div class="row">
+        <b>시간 넘기기</b><button value="1">한 달</button><button value="12">1년</button
+        ><button value="60">5년</button>
+      </div>
+      <small
+        >시간을 넘기면 반나절마다 생산량과 배급을 계산합니다. 식량이 부족하거나 대기 업무가 15건을
+        넘으면 멈춥니다.</small
+      ><label style="font-size: 12px"
+        ><input
+          type="checkbox"
+          id="migration"
+          style="width: auto; min-width: 0; vertical-align: middle"
+        />
+        인구나 젊은 세대가 부족할 때 이주 허용</label
+      >
+    </div>
+    <div id="summary"></div>
+    <div id="pages"></div>
+  </dialog>
+  <dialog id="intro">
+    <div id="coronation">
+      <small>THE LAST SOVEREIGN　/　1400</small>
+      <h2>왕의 이름을 정하세요</h2>
+      <label for="monarch">아르덴 군도를 다스릴 통치자</label
+      ><input
+        autocomplete="off"
+        id="monarch"
+        placeholder="이름 입력 · 최대 12자"
+        maxlength="12"
+        required
+      /><small id="introError" role="alert"></small
+      ><button type="button" class="on" id="proceed">즉위하기</button>
+      <button type="button" id="resume" onclick="restore()">불러오기</button>
+      <button type="button" id="back" onclick="$('intro').close()">취소</button>
+    </div>
+  </dialog>
+  <dialog id="catalog">
+    <button style="float: right" onclick="$('catalog').close()">닫기</button>
+    <h2>건설 도감</h2>
+    <button class="on" onclick="paveStart()">도로 연결</button>　R 또는 회전 버튼으로 방향 변경
+    <p>
+      <b id="buildStock"></b><br />건물을 고르면 놓을 자리가 표시됩니다. 초록색은 건설 가능,
+      주황색은 자재 부족입니다. 부지의 나무는 정리되며 목재를 얻지 못합니다.
+    </p>
+    <div id="grid"></div>
+  </dialog>
+  <div class="box" id="construct" hidden>
+    <b id="buildingName"></b><small id="expense"></small><small id="reason"></small
+    ><button id="spin" onclick="rotatePlan()">회전</button>
+    <button id="place" class="on" onclick="place()">건설 확정</button>
+    <button onclick="cancelBuild()">취소</button>
+  </div>
+  <dialog id="menu">
+    <button onclick="askName('rename')">왕 이름 변경</button
+    ><button id="close" onclick="menu.close()">×</button>
+    <h2>세계 관리</h2>
+    <button onclick="save()">현재 상태 저장</button> <button onclick="restore()">불러오기</button>
+    <p id="slot"></p>
+    <hr />
+    <label>세계 시드　<input type="number" id="seedInput" /></label>
+    <button onclick="seedInput.value = Math.floor(Math.random() * 999999)">무작위</button>
+    <p>새 세계를 만들면 저장하지 않은 진행 상황은 사라집니다. 기존 저장 슬롯은 유지됩니다.</p>
+    <button onclick="askName('new')">새 세계 생성</button>
+    <button onclick="help.showModal()">조작법</button><small id="fps"></small>
+  </dialog>
+  <dialog id="help">
+    <button style="float: right" onclick="help.close()">×</button>
+    <h2>왕국 운영</h2>
+    인물 기록에서 가족 단위로 이사할 수 있습니다. 왕실은 왕궁에서 지냅니다. 집을 누르면 동거인과
+    재실 여부가 표시됩니다. 작업(T)에서 종류를 선택하고 드래그하면 여러 작업지에 우선 깃발을
+    꽂습니다. 닫기 또는 Esc로 지정을 마치세요. 지정지에 일할 곳이 없으면 주변에서 자원을 찾습니다.
+    밭 보기로 농부를 관찰할 수 있습니다. 한 농장에 두 명, 한 나무·바위에 한 명씩 배치됩니다. 주민은
+    20시 30분부터 집으로 돌아가고 아침 6시에 나옵니다. 운송 중에는 배달을 마친 뒤 귀가합니다. 집을
+    누르면 재실 인원을 볼 수 있습니다.
+    <p>
+      건설 도감에서 건물을 선택한 뒤 R로 회전하세요. 자재 배달과 시공이 끝나야 사용할 수 있습니다.
+      도로는 시작과 끝 지점을 차례로 눌러 확정하세요. 도로는 즉시 놓입니다.
+    </p>
+    WASD와 드래그는 화면만 움직입니다. F는 왕의 위치 보기, G는 실제 복귀, J는 집무실입니다. 우클릭
+    또는 왕 외출로 통치자를 보내세요.
+    <p>
+      처음에는 밀 농장 한 곳과 생산 인력 5명으로 시작합니다. 배치에서 일자리를 바꿀 수 있습니다.
+      식량을 눌러 비축량과 배급을 확인하세요. 배급 실패 6회가 이어지면 통치가 끝납니다.
+    </p>
+    주민부에서 인물을 선택해 욕구와 가족을 확인하세요. 가족 이름을 누르면 해당 인물로 이동합니다. 집
+    한 채당 5명까지 출생할 수 있습니다. 시간 넘기기는 운송과 공사를 반나절 단위로 정산하며 이동
+    애니메이션은 생략합니다.
+    <p>
+      B로 건설 도감을 열고 지도를 눌러 부지를 선택하세요. 확정은 Enter, 취소는 Esc입니다. 왕 이름은
+      메뉴에서 바꿀 수 있습니다.
+    </p>
+    <p>왼쪽 위 자원 버튼으로 광맥을 찾고 계절 버튼으로 식생의 모습을 바꿀 수 있습니다.</p>
+    <p>WASD 또는 드래그로 시점을 옮기세요. 통치자는 원래 자리에 남습니다.</p>
+    <p>
+      휠 · 두 손가락　확대 및 축소<br />Q　망원경 켜기 / 끄기<br />F　통치자에게 복귀<br />Space　시간
+      정지 / 재개<br />미니맵　해당 위치로 이동
+    </p>
+    주민을 누르면 따라가며 관찰합니다. 비어 있는 지면을 누른 뒤 ‘통치자 이동’을 선택하거나 지면을
+    우클릭하면 통치자가 걸어갑니다. 바다와 높은 산은 건널 수 없습니다.
+    <p>
+      시간 조절은 상단에서, 저장 및 새 세계 생성은 우측 메뉴에서 할 수 있습니다. 저장은 현재
+      브라우저의 한 슬롯에 기록됩니다.
+    </p>
+  </dialog>
+  <script src="js/art/harvest-assets.js"></script>
+  <script src="js/core/setup.js"></script>
+  <script src="js/art/nature.js"></script>
+  <script src="js/art/architecture.js"></script>
+  <script src="js/ui/intro.js"></script>
+  <script src="js/game/pathfinding.js"></script>
+  <script src="js/game/work-orders.js"></script>
+  <script src="js/game/construction.js"></script>
+  <script src="js/game/logistics.js"></script>
+  <script src="js/game/jobs.js"></script>
+  <script src="js/game/planning.js"></script>
+  <script src="js/render/roads.js"></script>
+  <script src="js/render/wagons.js"></script>
+  <script src="js/render/construction.js"></script>
+  <script src="js/game/economy.js"></script>
+  <script src="js/game/bureaucracy.js"></script>
+  <script src="js/game/work.js"></script>
+  <script src="js/game/resources.js"></script>
+  <script src="js/game/time-skip.js"></script>
+  <script src="js/ui/hud.js"></script>
+  <script src="js/ui/council.js"></script>
+  <script src="js/ui/build-menu.js"></script>
+  <script src="js/world/nature.js"></script>
+  <script src="js/render/terrain-art.js"></script>
+  <script src="js/render/sprites.js"></script>
+  <script src="js/world/generate.js"></script>
+  <script src="js/game/session.js"></script>
+  <script src="js/art/characters.js"></script>
+  <script src="js/people/population.js"></script>
+  <script src="js/people/lifecycle.js"></script>
+  <script src="js/people/behavior.js"></script>
+  <script src="js/ui/records.js"></script>
+  <script src="js/render/loop.js"></script>
+  <script src="js/input/controls.js"></script>
+  <script src="js/core/save.js"></script>
+  <script src="js/main.js"></script>
+</html>
