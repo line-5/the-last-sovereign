@@ -1,9 +1,12 @@
-// 수레 그리기
 const wagons = new Map();
 function cartPose(p) {
   let d = p.turn ?? p.dir ?? 0,
     a = (d * Math.PI) / 4;
-  return { d: (Math.round(d) + 8) % 8, x: p.X + Math.sin(a) * 11, y: p.Y - Math.cos(a) * 5.5 };
+  return {
+    d: (Math.round(d) + 8) % 8,
+    x: p.X + Math.sin(a) * 11,
+    y: p.Y - Math.cos(a) * 5.5,
+  };
 }
 function roll(p, dx, dy, length) {
   if (p.pick == null && p.cargo == null) {
@@ -16,17 +19,19 @@ function roll(p, dx, dy, length) {
   p.turn = (old + clamp(delta, -length * 0.32, length * 0.32) + 8) % 8;
   p.wheel =
     ((p.wheel || 0) +
-      ((Math.hypot(dx, dy * 2) / Math.max(0.001, Math.hypot(dx, dy))) * length) / 3.05) %
+      ((Math.hypot(dx, dy * 2) / Math.max(0.001, Math.hypot(dx, dy))) *
+        length) /
+        3.05) %
     (Math.PI / 4);
 }
 function wagonSprite(d, phase, q) {
   let i = q?.items ? q.items.indexOf(Math.max(...q.items)) : (q?.i ?? -1),
-    kind = q?.ore || '',
-    key = [d, phase, i, kind].join('/');
+    kind = q?.ore || "",
+    key = [d, phase, i, kind].join("/");
   if (wagons.has(key)) return wagons.get(key);
-  const cv = document.createElement('canvas');
+  const cv = document.createElement("canvas");
   cv.width = cv.height = 96;
-  const c = cv.getContext('2d'),
+  const c = cv.getContext("2d"),
     im = c.createImageData(96, 96),
     data = new Uint32Array(im.data.buffer),
     depth = new Float32Array(data.length).fill(-999);
@@ -42,7 +47,8 @@ function wagonSprite(d, phase, q) {
       k = Y * 96 + X;
     if (D < depth[k]) return;
     depth[k] = D;
-    data[k] = pal[col] ??= (0xff000000 | ((col & 255) << 16) | (col & 65280) | (col >> 16)) >>> 0;
+    data[k] = pal[col] ??=
+      (0xff000000 | ((col & 255) << 16) | (col & 65280) | (col >> 16)) >>> 0;
   }
   const dark = 0x47281f,
     oak = 0x96502c,
@@ -63,11 +69,30 @@ function wagonSprite(d, phase, q) {
     box(x, -12, 8, 2, 43, 3, oak, honey);
     box(x, 25, 8, 2, 6, 3, dark, 0x885635);
   }
-  for (let j = -12; j < 12; j += 4) box(-10, j, 10, 21, 4, 2, oak, j % 8 ? honey : 0xb46f3b);
+  for (let j = -12; j < 12; j += 4)
+    box(-10, j, 10, 21, 4, 2, oak, j % 8 ? honey : 0xb46f3b);
   for (let s of [-1, 1]) {
     for (let z of [11, 15]) {
-      box(s * 10, -13, z, 2, 27, 4, z === 11 ? 0x914a2c : 0xb56d38, z === 11 ? dark : light);
-      box(-10, s * 12, z, 21, 2, 4, z === 11 ? 0x884828 : 0x9e5a2d, z === 11 ? dark : light);
+      box(
+        s * 10,
+        -13,
+        z,
+        2,
+        27,
+        4,
+        z === 11 ? 0x914a2c : 0xb56d38,
+        z === 11 ? dark : light,
+      );
+      box(
+        -10,
+        s * 12,
+        z,
+        21,
+        2,
+        4,
+        z === 11 ? 0x884828 : 0x9e5a2d,
+        z === 11 ? dark : light,
+      );
     }
     for (let y of [-11, 11]) {
       box(s * 11 - 1, y - 1, 10, 3, 3, 11, 0x664135, steel);
@@ -131,7 +156,7 @@ function wagonSprite(d, phase, q) {
             );
       }
   } else if (i >= 2) {
-    let m = seams[kind] || seams['철광석'];
+    let m = seams[kind] || seams["철광석"];
     for (let [x, y, z] of [
       [-4, -5, 17],
       [4, -5, 18],
@@ -150,7 +175,9 @@ function wagonSprite(d, phase, q) {
               z + h,
               i === 3 && Math.abs(u + v * 0.4 - h * 0.55) < 1.6
                 ? parseInt(m[face + 1].slice(1), 16)
-                : (i === 2 ? [0x636263, 0x959592, 0xddd7bf] : [0x3a3539, 0x585761, 0x898992])[face],
+                : (i === 2
+                    ? [0x636263, 0x959592, 0xddd7bf]
+                    : [0x3a3539, 0x585761, 0x898992])[face],
             );
           }
     }
@@ -159,7 +186,10 @@ function wagonSprite(d, phase, q) {
     for (let u = -9; u <= 9; u++)
       for (let v = -9; v <= 9; v++) {
         let r = Math.hypot(u, v),
-          spoke = Math.abs(Math.sin(4 * (Math.atan2(v, u) - (phase * Math.PI) / 24))) * r;
+          spoke =
+            Math.abs(
+              Math.sin(4 * (Math.atan2(v, u) - (phase * Math.PI) / 24)),
+            ) * r;
         if (r > 9.3 || (r > 2.5 && r < 6.8 && spoke > 2.4)) continue;
         for (let k = 0; k < (r < 2.5 ? 5 : 3); k++)
           dot(
@@ -197,7 +227,7 @@ function cargoArt(p, before) {
     q = p.cargo == null ? null : shipment(p),
     cv = wagonSprite(d, Math.floor(((p.wheel || 0) * 24) / Math.PI), q);
   c.save();
-  c.fillStyle = '#211e2280';
+  c.fillStyle = "#211e2280";
   c.beginPath();
   c.ellipse(x + 0.6, y, 6.6, 2.65, 0, 0, 7);
   c.fill();

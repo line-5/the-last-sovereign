@@ -1,4 +1,3 @@
-// 건물 출입구와 이동 경로
 let rotation = 0,
   projects = [],
   roads = [],
@@ -7,13 +6,13 @@ let rotation = 0,
   roadLine = [],
   walkingArea = [],
   haulId = 0;
-const degree = (b) => 90 * (b.rot || 0) + '°',
-  isRoad = (l) => l.obj === 'road' || l.paved;
+const degree = (b) => 90 * (b.rot || 0) + "°",
+  isRoad = (l) => l.obj === "road" || l.paved;
 const inbound = (i) => eco.loads.reduce((s, q) => s + (q.i === i ? q.n : 0), 0);
 const deposits = () => [
   gate,
   ...houses
-    .filter((b) => b.arch.includes('warehouse'))
+    .filter((b) => b.arch.includes("warehouse"))
     .flatMap((b) => beside(b).filter((l) => access.has(l.id))),
 ];
 const lotOf = (p) => dwellings()[p.res] || houses[0];
@@ -88,7 +87,8 @@ function go(p, candidates) {
 }
 function resetTask(p) {
   delete p.turn;
-  p.action = '산책';
+  p.haul = 0;
+  p.action = "산책";
   p.wait = 0;
   p.target = p.lane = p.stand = null;
   p.crossing = false;
@@ -124,14 +124,14 @@ function headHome(p, rest = false) {
   if (go(p, [door])) {
     p.resting = rest;
     p.returning = true;
-    p.action = '귀가';
+    p.action = "귀가";
     p.homeTarget = h.id;
   }
 }
 function enterHome(p) {
   p.returning = false;
   p.inside = p.homeTarget;
-  p.action = p.resting ? '휴식' : '취침';
+  p.action = p.resting ? "휴식" : "취침";
   p.wait = 0;
   p.goal = null;
   let h = tiles[p.inside].structure;

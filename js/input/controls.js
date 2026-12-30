@@ -1,4 +1,3 @@
-// 마우스, 터치, 키보드
 let water,
   houses,
   pts = new Map(),
@@ -18,7 +17,7 @@ function clickAt(e) {
   if (pendingTrip) {
     let l = terrainAt(x, y);
     if (l?.walk) dispatch(l.id);
-    else notify('걸어갈 수 있는 지면을 선택하세요');
+    else notify("걸어갈 수 있는 지면을 선택하세요");
     return;
   }
   if (plan) {
@@ -26,12 +25,16 @@ function clickAt(e) {
     let l = terrainAt(x, y);
     site = l ? lot(plan, l) : null;
     if (!site) {
-      $('place').disabled = true;
-      $('reason').textContent = '지도 경계 밖';
+      $("place").disabled = true;
+      $("reason").textContent = "지도 경계 밖";
     }
     return;
   }
-  if (scoped && Math.hypot(e.clientX - W / 2, e.clientY - H / 2) > Math.min(W, H) * 0.405) return;
+  if (
+    scoped &&
+    Math.hypot(e.clientX - W / 2, e.clientY - H / 2) > Math.min(W, H) * 0.405
+  )
+    return;
   if (e.button !== 2) {
     let cart = people.find(
       (p) =>
@@ -42,28 +45,44 @@ function clickAt(e) {
     if (cart) return select(cart, true);
     let p = people
       .filter((p) => p.inside == null && (p !== king || eco.away))
-      .sort((a, b) => Math.hypot(a.X - x, a.Y - y - 5) - Math.hypot(b.X - x, b.Y - y - 5))
+      .sort(
+        (a, b) =>
+          Math.hypot(a.X - x, a.Y - y - 5) - Math.hypot(b.X - x, b.Y - y - 5),
+      )
       .find(
         (p) =>
-          Math.abs(p.X - x) < Math.max(4.5, 11 / z) && Math.abs(p.Y - 5 - y) < Math.max(7, 11 / z),
+          Math.abs(p.X - x) < Math.max(4.5, 11 / z) &&
+          Math.abs(p.Y - 5 - y) < Math.max(7, 11 / z),
       );
     if (p) return select(p, true);
   }
   let l =
     veins.find((k) => Math.abs(k.X - x) < 13 && y > k.Y - 20 && y < k.Y + 4) ||
     tiles[
-      houses.findLast((k) => A.occludes(k.arch, 0, 0, 2 * (x - k.X), 2 * (y - k.Y) + 4, k.rot))?.id
+      houses.findLast((k) =>
+        A.occludes(k.arch, 0, 0, 2 * (x - k.X), 2 * (y - k.Y) + 4, k.rot),
+      )?.id
     ] ||
     tiles.findLast((l) => Math.abs(l.X - x) + 2 * Math.abs(l.Y - y) <= 17);
   if (l)
-    e.button === 2 ? (l.structure === castle ? returnToCourt() : dispatch(l.id)) : select(l, false);
+    e.button === 2
+      ? l.structure === castle
+        ? returnToCourt()
+        : dispatch(l.id)
+      : select(l, false);
 }
 v.onpointerdown = (e) => {
   v.setPointerCapture(e.pointerId);
   if (brush != null) {
     if (e.button === 2) return closeBrush();
     if (!boxDrag)
-      boxDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, X: e.clientX, Y: e.clientY };
+      boxDrag = {
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        X: e.clientX,
+        Y: e.clientY,
+      };
     return;
   }
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -75,8 +94,11 @@ v.onpointermove = (e) => {
     boxDrag.Y = e.clientY;
     return;
   }
-  if (plan && !site && e.pointerType === 'mouse') {
-    let l = terrainAt(cam.x + (e.clientX - W / 2) / z, cam.y + (e.clientY - H / 2) / z);
+  if (plan && !site && e.pointerType === "mouse") {
+    let l = terrainAt(
+      cam.x + (e.clientX - W / 2) / z,
+      cam.y + (e.clientY - H / 2) / z,
+    );
     hoverTile = l ? lot(plan, l) : null;
   }
   let p = pts.get(e.pointerId);
@@ -123,27 +145,27 @@ mini.onpointerdown = (e) => {
   bound();
 };
 onkeydown = (e) => {
-  if (document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey) return;
+  if (document.querySelector("dialog[open]") || e.ctrlKey || e.metaKey) return;
   keys[e.code] = true;
-  if (e.code === 'Space') e.preventDefault();
+  if (e.code === "Space") e.preventDefault();
   if (e.repeat) return;
-  if (e.code === 'KeyR' && !e.repeat) rotatePlan();
-  if (e.code === 'KeyN') book();
-  if (e.code === 'KeyT') setBrush(brush == null ? 1 : null);
-  if (e.code === 'KeyB') openBuild();
-  if (e.code === 'Escape') {
+  if (e.code === "KeyR" && !e.repeat) rotatePlan();
+  if (e.code === "KeyN") book();
+  if (e.code === "KeyT") setBrush(brush == null ? 1 : null);
+  if (e.code === "KeyB") openBuild();
+  if (e.code === "Escape") {
     cancelBuild();
     pendingTrip = false;
   }
-  if (e.code === 'KeyG') returnToCourt();
-  if (e.code === 'KeyJ') council('desk');
-  if (e.code === 'Enter' && (site || roadMode)) {
+  if (e.code === "KeyG") returnToCourt();
+  if (e.code === "KeyJ") council("desk");
+  if (e.code === "Enter" && (site || roadMode)) {
     e.preventDefault();
     place();
   }
-  if (e.code === 'KeyF') home();
-  if (e.code === 'KeyQ') lens();
-  if (e.code === 'Space') pace(speed ? 0 : prev);
+  if (e.code === "KeyF") home();
+  if (e.code === "KeyQ") lens();
+  if (e.code === "Space") pace(speed ? 0 : prev);
 };
 onkeyup = (e) => delete keys[e.code];
 onblur = () => (keys = {});

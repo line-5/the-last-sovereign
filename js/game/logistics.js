@@ -1,10 +1,16 @@
-// 창고와 운송
-const stores = () => [castle, ...houses.filter((b) => b.arch.includes('warehouse'))];
-const doors = (b) => (b === castle ? [gate] : beside(b).filter((l) => access.has(l.id)));
+const stores = () => [
+  castle,
+  ...houses.filter((b) => b.arch.includes("warehouse")),
+];
+const doors = (b) =>
+  b === castle ? [gate] : beside(b).filter((l) => access.has(l.id));
 const bin = (b) => (eco.bins[b.id] ??= [0, 0, 0, 0]);
 const binLimit = (b, i) =>
-  b === castle ? [90, 120, 120, 80][i] : [120, 150, 150, 100][i] * (b.arch.endsWith('02') ? 2 : 1);
-const depotName = (b) => (b === castle ? '왕궁' : '창고 ' + stores().indexOf(b));
+  b === castle
+    ? [90, 120, 120, 80][i]
+    : [120, 150, 150, 100][i] * (b.arch.endsWith("02") ? 2 : 1);
+const depotName = (b) =>
+  b === castle ? "왕궁" : "창고 " + stores().indexOf(b);
 const freeSpace = (b, i) =>
   binLimit(b, i) -
   bin(b)[i] -
@@ -62,7 +68,7 @@ function dispatchMaterials(b) {
         if (!box || box.n === 24) {
           box = {
             key: ++haulId,
-            kind: 'build',
+            kind: "build",
             site: b.id,
             from: k.id,
             loc: l.id,
@@ -84,12 +90,15 @@ function dispatchMaterials(b) {
   }
 }
 function destination(q) {
-  if (q.kind === 'build') {
+  if (q.kind === "build") {
     let b = projects.find((b) => b.id === q.site);
     return b && trip(q.loc, beside(b));
   }
-  let bins = stores().filter((k) => freeSpace(k, q.i) > 0),
-    whole = bins.filter((k) => freeSpace(k, q.i) >= q.n);
+  let bins = stores().filter((k) => freeSpace(k, q.i) > 0);
+  const tier = (k) => (k === castle ? 0 : k.arch.endsWith("00") ? 1 : 2),
+    top = Math.max(...bins.map(tier));
+  bins = bins.filter((k) => tier(k) === top);
+  let whole = bins.filter((k) => freeSpace(k, q.i) >= q.n);
   if (whole.length) bins = whole;
   let route = trip(q.loc, bins.flatMap(doors));
   if (!route) return;
@@ -120,7 +129,7 @@ function findHaul(p) {
   }
   if (!best) return false;
   let { q, pick, dest } = best;
-  if (q.kind === 'goods') {
+  if (q.kind === "goods") {
     if (dest.n < q.n) {
       eco.loads.push({ ...q, key: ++haulId, n: q.n - dest.n });
       q.n = dest.n;
@@ -134,7 +143,7 @@ function findHaul(p) {
   let first = tiles[p.path[0] ?? dest.path[0]];
   p.turn = first ? C.dirOf(first.X - p.X, 2 * (first.Y - p.Y)) : p.dir;
   p.pick = q.key;
-  p.action = '수거';
+  p.action = "수거";
   p.wait = 0;
   return true;
 }
@@ -155,7 +164,7 @@ function transit(p) {
     q.loaded = true;
     p.pick = null;
     p.cargo = q.key;
-    p.action = site ? '자재 운송' : '입고 운송';
+    p.action = site ? "자재 운송" : "입고 운송";
     return;
   }
   if (site) site.delivered += q.n;
@@ -175,27 +184,33 @@ function shipment(p) {
 function manifest(q) {
   return q.items
     ? q.items
-        .map((v, i) => (v ? goods[i] + ' ' + v : ''))
+        .map((v, i) => (v ? goods[i] + " " + v : ""))
         .filter(Boolean)
-        .join(' · ')
-    : (q.ore || goods[q.i]) + ' ' + q.n;
+        .join(" · ")
+    : (q.ore || goods[q.i]) + " " + q.n;
 }
 function itinerary(q) {
   let a = tiles[q.loc],
     start = q.dropped
-      ? '임시 하역지'
-      : q.kind === 'build'
+      ? "임시 하역지"
+      : q.kind === "build"
         ? depotName(tiles[q.from].structure)
-        : ['밭', '벌목지', '채석지', '광맥'][q.i];
+        : ["밭", "벌목지", "채석지", "광맥"][q.i];
   let b = projects.find((b) => b.id === q.site),
-    end = b ? A.meta(b.arch).name + ' 공사장' : depotName(tiles[q.to].structure),
+    end = b
+      ? A.meta(b.arch).name + " 공사장"
+      : depotName(tiles[q.to].structure),
     l = tiles[q.end];
-  return start + ' (' + a.x + ',' + a.y + ') → ' + end + ' (' + l.x + ',' + l.y + ')';
+  return (
+    start + " (" + a.x + "," + a.y + ") → " + end + " (" + l.x + "," + l.y + ")"
+  );
 }
 function inventory(b) {
   return goods
-    .map((g, i) => g + ' ' + Number(bin(b)[i].toFixed(2)) + '/' + binLimit(b, i))
-    .join(' · ');
+    .map(
+      (g, i) => g + " " + Number(bin(b)[i].toFixed(2)) + "/" + binLimit(b, i),
+    )
+    .join(" · ");
 }
 function traceCart(c) {
   let p = selected,
@@ -207,7 +222,7 @@ function traceCart(c) {
     c.moveTo(start.X, start.Y);
     for (let id of ids) c.lineTo(tiles[id].X, tiles[id].Y);
     c.lineWidth = 5 / z;
-    c.strokeStyle = '#16242dbb';
+    c.strokeStyle = "#16242dbb";
     c.stroke();
     c.lineWidth = 2.5 / z;
     c.strokeStyle = col;
@@ -220,6 +235,6 @@ function traceCart(c) {
     c.fill();
     c.restore();
   };
-  line(p, p.path, q.loaded ? '#ffda68' : '#a0fff6');
-  if (!q.loaded) line(tiles[q.loc], q.preview, '#ffda68');
+  line(p, p.path, q.loaded ? "#ffda68" : "#a0fff6");
+  if (!q.loaded) line(tiles[q.loc], q.preview, "#ffda68");
 }

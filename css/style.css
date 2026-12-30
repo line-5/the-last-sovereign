@@ -1,8 +1,3 @@
-@font-face {
-  font-family: 'Sovereign';
-  src: url('../assets/fonts/NotoSansCJKkr-subset.otf') format('opentype');
-}
-
 * {
   box-sizing: border-box;
   touch-action: manipulation;
@@ -14,8 +9,8 @@ body {
   font:
     14px Sovereign,
     system-ui,
-    'Malgun Gothic',
-    'Apple SD Gothic Neo',
+    "Malgun Gothic",
+    "Apple SD Gothic Neo",
     sans-serif;
   overflow: hidden;
   user-select: none;
@@ -1128,5 +1123,283 @@ body:has(#brush:not([hidden])) #note {
 @media (max-width: 690px) {
   body:has(#brush:not([hidden])) :is(#info, #map) {
     visibility: hidden;
+  }
+}
+:root {
+  color-scheme: dark;
+}
+body {
+  --n: #10232bf7;
+  --g: #f6d18c;
+}
+header,
+.box,
+dialog {
+  border-color: #7a7258;
+  box-shadow:
+    0 6px 22px #08151b44,
+    inset 0 1px #ffffff0b;
+}
+button,
+select,
+input {
+  border-radius: 6px;
+}
+button {
+  background: #203941;
+  border-color: #425861;
+}
+button:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+button.on,
+button:hover:not(:disabled) {
+  background: #edc685;
+  color: #14222b;
+}
+button:focus-visible {
+  outline: 2px solid #ffdc98;
+}
+dialog {
+  max-height: 94dvh;
+  border-radius: 14px;
+  padding: 20px;
+}
+dialog::backdrop {
+  background: #071723a8;
+  backdrop-filter: blur(3px);
+}
+#intro {
+  width: min(428px, 92vw);
+  padding: 0;
+  overflow: auto;
+  background: #10232b;
+}
+#bannerArt {
+  width: 100%;
+  image-rendering: pixelated;
+}
+#coronation {
+  padding: 0 28px 23px;
+  text-align: center;
+}
+#coronation small {
+  letter-spacing: 2px;
+  color: #f0ce88;
+}
+#coronation h2 {
+  font-size: 27px;
+  margin: 4px 0 12px;
+}
+#coronation label {
+  display: block;
+  color: #becfcc;
+  text-align: left;
+  font-size: 12px;
+}
+#coronation input,
+#proceed,
+#resume,
+#back {
+  width: 100%;
+  padding: 12px;
+  margin: 5px 0;
+  font-size: 15px;
+}
+#monarch {
+  background: #0c1b21;
+  border: 1px solid #75857e;
+}
+#introError:empty {
+  display: none;
+}
+#coronation #introError {
+  color: #ffb6a1;
+  letter-spacing: 0;
+}
+#crownNav {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#crownNav button {
+  padding: 9px 14px;
+}
+#crownNav b {
+  font-size: 13px;
+  white-space: nowrap;
+  margin-right: 6px;
+}
+#arms {
+  background: #633537;
+  color: #ffe3ae;
+  border-color: #ae7657;
+}
+#realm,
+#war {
+  width: min(610px, 95vw);
+  overflow: auto;
+}
+#war {
+  width: min(920px, 96vw);
+}
+#war canvas {
+  width: min(100%, 112dvh);
+  image-rendering: pixelated;
+  margin: auto;
+}
+#war p {
+  font-size: 13px;
+  margin: 6px 0;
+  color: #e6d4ae;
+}
+#realm .row,
+#war .row {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#realm select {
+  max-width: 65%;
+  padding: 7px;
+}
+#realm .line5 {
+  padding: 9px 0;
+  line-height: 1.55;
+}
+#realm .row button:last-child {
+  margin-left: auto;
+}
+#realm .row button:disabled {
+  opacity: 1;
+  background: #e9c381;
+  color: #16242c;
+}
+#realm .metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 12px 0;
+  background: #0b1a22;
+  border-radius: 8px;
+  padding: 10px;
+  text-align: center;
+}
+.metrics b {
+  display: block;
+  font-size: 18px;
+}
+.metrics small {
+  letter-spacing: 0;
+}
+#realm h2 {
+  margin-bottom: 3px;
+}
+#realm input {
+  max-width: 60%;
+}
+#realm .hint {
+  background: #1c3540;
+  padding: 10px;
+  font-size: 13px;
+  border-radius: 6px;
+}
+#note {
+  z-index: 6;
+}
+@media (max-width: 1150px) {
+  #brand div {
+    display: none;
+  }
+  #times button {
+    padding: 6px;
+  }
+}
+@media (max-width: 850px) {
+  #crownNav {
+    position: fixed;
+    bottom: 68px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 5px 7px;
+    background: var(--n);
+    border-radius: 9px;
+    white-space: nowrap;
+  }
+  #crownNav button {
+    padding: 6px 10px;
+  }
+  #info,
+  #map {
+    bottom: 118px;
+  }
+  #bar {
+    bottom: 7px;
+  }
+  #brand {
+    display: none;
+  }
+  #clock {
+    min-width: 80px;
+  }
+  #crownNav b {
+    font-size: 12px;
+  }
+}
+@media (max-width: 690px) {
+  #realm,
+  #war {
+    padding: 12px;
+  }
+  #realm .row button,
+  #war .row button {
+    padding: 6px;
+    font-size: 12px;
+    min-width: 22px;
+  }
+  #realm select {
+    font-size: 12px;
+  }
+  #realm .row {
+    gap: 3px;
+  }
+  #intro h2 {
+    font-size: 24px;
+  }
+  #info {
+    max-height: 24dvh;
+  }
+  #times button:nth-last-child(3) {
+    display: inline-block;
+  }
+  #times button {
+    font-size: 11px;
+  }
+  #clock small {
+    letter-spacing: 0;
+  }
+  #bar button {
+    height: 36px;
+  }
+}
+@media (max-height: 540px) {
+  #bannerArt,
+  #map {
+    display: none;
+  }
+  #coronation {
+    padding: 12px 24px;
+  }
+  #info {
+    bottom: 8px;
+  }
+  #war canvas {
+    width: min(100%, 106dvh);
+  }
+  #war p {
+    margin: 2px;
+  }
+  #war {
+    padding: 6px;
   }
 }

@@ -1,9 +1,14 @@
-// 직무 배정과 작업
+function workers() {
+  return people.filter((p) => p !== king && age(p) >= 18 && age(p) < 65);
+}
+function staff(i) {
+  return workers().filter((p) => p.duty === i);
+}
 function assign(p, i) {
   release(p);
   p.duty = i;
   p.wait = 0;
-  p.action = '산책';
+  p.action = "산책";
   p.path = [];
   p.X = tiles[p.loc].X;
   p.Y = tiles[p.loc].Y;
@@ -13,10 +18,13 @@ function successionJobs() {
   if (!eco.autojobs) return;
   let pool = workers().filter((p) => p.duty == null || p.duty < 0);
   for (let i of [0, 0, 4, 1, 2, 3, 5])
-    if (pool.length && staff(i).length < (i === 0 ? 2 : 1)) assign(pool.shift(), i);
+    if (pool.length && staff(i).length < (i === 0 ? 2 : 1))
+      assign(pool.shift(), i);
 }
 function farmland() {
-  return houses.filter((b) => b.arch.includes('_farm') && beside(b).some((l) => access.has(l.id)));
+  return houses.filter(
+    (b) => b.arch.includes("_farm") && beside(b).some((l) => access.has(l.id)),
+  );
 }
 function outputLimit(i) {
   return Math.max(1, Math.round([12, 18, 16, 10][i] * multiplier(i)));
@@ -26,10 +34,10 @@ function allotment(p, i) {
     p.workDay = day();
     p.effort = 0;
   }
-  return Math.max(0, Math.round(outputLimit(i) * (1 - p.effort)));
+  return outputLimit(i);
 }
 function plotSize(b) {
-  return b.arch.endsWith('01') ? [-4, -20, 46, 52] : [-40, 2, 34, 34];
+  return b.arch.endsWith("01") ? [-4, -20, 46, 52] : [-40, 2, 34, 34];
 }
 function plotPos(b, u, v) {
   let [x, y, w, d] = plotSize(b);
@@ -62,8 +70,10 @@ function chooseWork(p) {
     order = new Set(eco.orders[i]);
   function begin(l, k, n = null) {
     if (!go(p, [k])) return false;
-    p.ripe = !i && !eco.tilled[l.id + '-' + n];
-    p.action = '작업';
+    p.haul = 0;
+    p.ripe = !i && !eco.tilled[l.id + "-" + n];
+    p.haul = 0;
+    p.action = "작업";
     p.target = l.id;
     p.stand = k.id;
     p.lane = n;
@@ -94,18 +104,27 @@ function chooseWork(p) {
     for (let { b, n, k } of choices) if (begin(b, k, n)) return true;
     return false;
   }
-  let sites = houses.filter((b) => b.arch.includes(['', 'lumber', 'quarry', 'mine'][i])),
+  let sites = houses.filter((b) =>
+      b.arch.includes(["", "lumber", "quarry", "mine"][i]),
+    ),
     base = sites[(p.id + day()) % sites.length] || p;
   let pool = sources(i)
     .filter((l) => !taken.has(l.id))
-    .map((l) => ({ l, s: distXY(l, base) + distXY(l, p) * 0.45 - (order.has(l.id) ? 1e5 : 0) }))
+    .map((l) => ({
+      l,
+      s: distXY(l, base) + distXY(l, p) * 0.45 - (order.has(l.id) ? 1e5 : 0),
+    }))
     .sort((a, b) => a.s - b.s);
   let best = null,
     score = Infinity;
   for (let { l, s } of pool) {
     if (s >= score) break;
     for (let k of neighbors(l).filter(avail)) {
-      let d = s + distXY(k, p) * 0.5 + (avoid.has(k.id) ? 90 : 0) + (k.Y < l.Y ? 14 : 0);
+      let d =
+        s +
+        distXY(k, p) * 0.5 +
+        (avoid.has(k.id) ? 90 : 0) +
+        (k.Y < l.Y ? 14 : 0);
       for (let q of busy) {
         let prev = tiles[q.stand];
         d += Math.max(0, 56 - distXY(prev, k)) * 2.2;
@@ -117,8 +136,12 @@ function chooseWork(p) {
               Y: k.Y + (l.Y - k.Y) * (i === 1 ? 0.51 : 0.42),
             },
             {
-              X: prev.X + (tiles[q.target].X - prev.X) * (q.duty === 1 ? 0.51 : 0.42),
-              Y: prev.Y + (tiles[q.target].Y - prev.Y) * (q.duty === 1 ? 0.51 : 0.42),
+              X:
+                prev.X +
+                (tiles[q.target].X - prev.X) * (q.duty === 1 ? 0.51 : 0.42),
+              Y:
+                prev.Y +
+                (tiles[q.target].Y - prev.Y) * (q.duty === 1 ? 0.51 : 0.42),
             },
           ) < 10
         )
@@ -166,35 +189,66 @@ function tend(p) {
     : clamp(Math.min(f, 1 - f) / (p.ripe ? 0.2 : 0.12), 0, 1);
   let x = k.X + (pos.X - k.X) * m,
     y = k.Y + (pos.Y - k.Y) * m;
-  if (!p.duty && Math.hypot(x - p.X, y - p.Y) > 0.0001) p.dir = C.dirOf(x - p.X, y - p.Y);
+  if (!p.duty && Math.hypot(x - p.X, y - p.Y) > 0.0001)
+    p.dir = C.dirOf(x - p.X, y - p.Y);
   p.X = x;
   p.Y = y;
+  p.haul = 0;
+  if (p.duty > 0 && f >= 0.75) {
+    let m = (p.duty === 1 ? 0.51 : 0.42) * clamp((0.9 - f) / 0.15, 0, 1);
+    p.X = k.X + (l.X - k.X) * m;
+    p.Y = k.Y + (l.Y - k.Y) * m;
+    p.dir = C.dirOf(k.X - l.X, k.Y - l.Y);
+    p.haul = f < 0.9 ? 1 : 2;
+  }
 }
 function stage(p) {
-  if (p.path.length) return tasks[p.duty] + ' 이동';
+  if (p.path.length) return tasks[p.duty] + " 이동";
   let f = phaseOf(p);
   return (
     (p.duty
       ? tasks[p.duty]
       : p.ripe
         ? f < 0.2
-          ? '밭 진입'
+          ? "밭 진입"
           : f < 0.78
-            ? '수확'
-            : '수확물 운반'
+            ? "수확"
+            : "수확물 운반"
         : f < 0.12
-          ? '밭 진입'
+          ? "밭 진입"
           : f < 0.34
-            ? '밭 갈기'
+            ? "밭 갈기"
             : f < 0.56
-              ? '파종'
+              ? "파종"
               : f < 0.65
-                ? '생육 관리'
+                ? "생육 관리"
                 : f < 0.88
-                  ? '수확'
-                  : '수확물 운반') +
-    ' ' +
+                  ? "수확"
+                  : "수확물 운반") +
+    " " +
     Math.floor(f * 100) +
-    '%'
+    "%"
   );
+}
+function sources(i) {
+  return terrainStock.filter(
+    (l) =>
+      !l.structure &&
+      (i === 1
+        ? l.obj === "tree"
+        : i === 2
+          ? l.obj === "rock" && !l.ore
+          : l.ore && l.stock > 0),
+  );
+}
+function multiplier(i) {
+  let boost =
+    i === 0
+      ? countB("windmill")
+        ? 1.25
+        : 1
+      : countB(["", "lumber", "quarry", "mine"][i])
+        ? 1.5
+        : 1;
+  return boost * (eco.trust < 40 ? 0.8 : 1) * (eco.missing > 0 ? 0.8 : 1);
 }

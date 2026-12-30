@@ -1,11 +1,67 @@
-// 자연물 스프라이트와 자원 탐색
-const fullStock = (l) => l.maxStock ?? (l.obj === 'tree' ? 12 : 48);
+const strikes = new WeakMap();
+function sparks(p) {
+  if (p.haul || p.target == null || p.path.length || p.crossing || z < 1.05)
+    return;
+  let i = p.duty,
+    l = tiles[p.target],
+    beat = Math.floor((wind + p.id * 153 + 300) / 720),
+    old = strikes.get(p);
+  strikes.set(p, beat);
+  if (old === undefined || old === beat) return;
+  let kind =
+    i === 1
+      ? "axe"
+      : i
+        ? "pick"
+        : p.ripe || phaseOf(p) > 0.65
+          ? "sickle"
+          : "hoe";
+  if (i) l.hit = wind;
+  HarvestAssets.emit(
+    kind,
+    p.X + (i ? Math.sign(l.X - p.X) * 6 : 2),
+    p.Y + (i ? (l.Y - p.Y) * 0.56 - 3 : -1),
+    0.5,
+  );
+}
+function workSigns(c) {
+  for (let p of people)
+    if (p.target != null && !p.path.length && z >= 1.35) {
+      let f = phaseOf(p),
+        x = p.X - 5,
+        y = p.Y - 15;
+      rect(c, x, y, 11, 2, "#17272b");
+      rect(
+        c,
+        x + 0.5,
+        y + 0.5,
+        10 * f,
+        1,
+        ["#ffe28a", "#ecb06b", "#dbded6", "#76e2c5"][p.duty],
+      );
+    }
+  for (let i = 0; i < 4; i++)
+    for (let id of eco.orders[i]) {
+      let k = tiles[id],
+        x = k.X,
+        y = k.Y + 3;
+      if (
+        Math.abs(x - cam.x) * z > W / 2 + 30 ||
+        Math.abs(y - cam.y) * z > H / 2 + 30
+      )
+        continue;
+      let col = ["#ffda5b", "#e9b775", "#fbfbf0", "#51f5df"][i];
+      rect(c, x - 2, y - 6, 1, 7, "#322923");
+      poly(c, col, x - 1, y - 6, x + 4, y - 5, x - 1, y - 3);
+    }
+}
+const fullStock = (l) => l.maxStock ?? (l.obj === "tree" ? 12 : 48);
 function resourceLeft(l) {
   return (l.stock ?? fullStock(l)) / fullStock(l);
 }
 function sprite(c, l) {
-  let tree = l.obj === 'tree',
-    rock = l.obj === 'rock';
+  let tree = l.obj === "tree",
+    rock = l.obj === "rock";
   if (!tree && !rock) return naturalArt(c, l);
   let hit = clamp(1 - (wind - (l.hit ?? -1e5)) / 240, 0, 1),
     r = resourceLeft(l),
@@ -19,8 +75,8 @@ function sprite(c, l) {
     for (let j = 0; j < Math.floor(17 * (1 - amount)); j++) {
       let x = ((j * 19 + l.id) % 25) - 12,
         y = ((j * 11 + l.id) % 7) - 3;
-      rect(c, x, y, 3, 1, '#49372899');
-      rect(c, x, y - 1, 2, 1, j % 2 ? '#b6aa93' : '#747369');
+      rect(c, x, y, 3, 1, "#49372899");
+      rect(c, x, y - 1, 2, 1, j % 2 ? "#b6aa93" : "#747369");
     }
   }
   let w = tree ? 0.77 + 0.23 * amount : 0.48 + 0.52 * amount,
@@ -32,8 +88,8 @@ function sprite(c, l) {
   naturalArt(c, l);
   c.restore();
   if (tree && loss > 0.1) {
-    rect(c, l.X - 2, l.Y - 4, Math.ceil(loss * 4), 1, '#50291b');
-    rect(c, l.X - 2, l.Y - 3, Math.ceil(loss * 3), 1, '#f1ba69');
+    rect(c, l.X - 2, l.Y - 4, Math.ceil(loss * 4), 1, "#50291b");
+    rect(c, l.X - 2, l.Y - 3, Math.ceil(loss * 3), 1, "#f1ba69");
   }
 }
 function naturalArt(c, l) {
@@ -42,16 +98,19 @@ function naturalArt(c, l) {
       z < 0.8 || !N.get(l.art.id, season).parts.some((p) => p.amp)
         ? 0
         : Math.floor(wind / 240 + l.id) % 12,
-    key = l.art.id + ':' + phase,
+    key = l.art.id + ":" + phase,
     im = sprites.get(key);
   if (!im) {
-    im = document.createElement('canvas');
+    im = document.createElement("canvas");
     im.width = N.W;
     im.height = N.H;
     let parts = N.get(l.art.id, season).parts;
-    im.trimY = Math.max(0, Math.floor(Math.min(N.anchor.y - 24, ...parts.map((p) => p.y))) - 1);
+    im.trimY = Math.max(
+      0,
+      Math.floor(Math.min(N.anchor.y - 24, ...parts.map((p) => p.y))) - 1,
+    );
     im.height = N.H - im.trimY;
-    N.draw(im.getContext('2d'), l.art.id, N.anchor.x, N.anchor.y - im.trimY, {
+    N.draw(im.getContext("2d"), l.art.id, N.anchor.x, N.anchor.y - im.trimY, {
       season,
       time: phase * 272,
     });
@@ -61,31 +120,23 @@ function naturalArt(c, l) {
     y = l.Y,
     k = l.scale;
   if (
-    (l.obj === 'tree' || l.obj === 'rock') &&
+    (l.obj === "tree" || l.obj === "rock") &&
     [selected, king, ...working].some(
-      (p) => p !== l && p.target !== l.id && Math.abs(x - p.X) < 18 && y > p.Y && y - p.Y < 55,
+      (p) =>
+        p !== l &&
+        p.target !== l.id &&
+        Math.abs(x - p.X) < 18 &&
+        y > p.Y &&
+        y - p.Y < 55,
     )
   )
     c.globalAlpha = 0.33;
-  c.drawImage(im, x - N.anchor.x * k, y - (N.anchor.y - im.trimY) * k, N.W * k, im.height * k);
+  c.drawImage(
+    im,
+    x - N.anchor.x * k,
+    y - (N.anchor.y - im.trimY) * k,
+    N.W * k,
+    im.height * k,
+  );
   c.globalAlpha = 1;
-}
-function scan() {
-  closeBrush();
-  survey = !survey;
-  $('scan').classList.toggle('on', survey);
-  $('legend').hidden = !survey;
-  notify(survey ? '광물 이름을 누르면 가까운 광맥으로 이동합니다' : '자원 지도 꺼짐');
-}
-function locate(o) {
-  let l = veins
-    .filter((k) => k.ore === o)
-    .sort(
-      (a, b) => Math.hypot(a.X - king.X, a.Y - king.Y) - Math.hypot(b.X - king.X, b.Y - king.Y),
-    )[0];
-  if (!l) return;
-  select(l, false);
-  cam.x = l.X;
-  cam.y = l.Y;
-  z = 3;
 }

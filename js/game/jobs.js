@@ -1,17 +1,17 @@
-// 일자리 찾기
 function findBuild(p) {
   let b =
-    projects.find((k) => k.delivered >= k.total && !people.some((v) => v.build === k.id)) ||
-    projects.find((k) => k.delivered >= k.total);
+    projects.find(
+      (k) => k.delivered >= k.total && !people.some((v) => v.build === k.id),
+    ) || projects.find((k) => k.delivered >= k.total);
   if (!b || !go(p, beside(b))) return false;
   p.build = b.id;
-  p.action = '시공';
+  p.action = "시공";
   return true;
 }
 function manageActivity(p, dt) {
   if (
     p.duty === 4 &&
-    p.action === '산책' &&
+    p.action === "산책" &&
     !p.path.length &&
     age(p) >= 18 &&
     age(p) < 65 &&
@@ -41,11 +41,12 @@ function manageActivity(p, dt) {
       outside(p);
       return false;
     }
-    p.action = '취침';
+    p.action = "취침";
     p.resting = false;
     return true;
   }
-  if ((hour >= 20.5 || hour < 6) && !p.returning && p.cargo == null) headHome(p);
+  if ((hour >= 20.5 || hour < 6) && !p.returning && p.cargo == null)
+    headHome(p);
   if (p.returning) {
     if (!p.path.length) enterHome(p);
     return true;
@@ -85,13 +86,21 @@ function pickDestination(p) {
     if (k) pool.push(k);
   }
   pool.sort(
-    (a, b) => Math.hypot(a.X - here.X, a.Y - here.Y) - Math.hypot(b.X - here.X, b.Y - here.Y),
+    (a, b) =>
+      Math.hypot(a.X - here.X, a.Y - here.Y) -
+      Math.hypot(b.X - here.X, b.Y - here.Y),
   );
-  return [pool[p.trait === traits[5] ? Math.min(5, pool.length - 1) : 0] || gate];
+  return [
+    pool[p.trait === traits[5] ? Math.min(5, pool.length - 1) : 0] || gate,
+  ];
 }
 function quickHaul() {
-  for (let p of people) if (p.pick != null || p.cargo != null || p.build != null) release(p);
-  if (staff(4).length + staff(5).length || workers().some((p) => !(p.duty >= 0))) {
+  for (let p of people)
+    if (p.pick != null || p.cargo != null || p.build != null) release(p);
+  if (
+    staff(4).length + staff(5).length ||
+    workers().some((p) => !(p.duty >= 0))
+  ) {
     for (let q of eco.loads) {
       if (q.i >= 0) {
         let route = destination(q);
@@ -107,7 +116,8 @@ function quickHaul() {
     }
     eco.loads = [];
   }
-  let available = staff(5).length || workers().filter((p) => !(p.duty >= 0)).length;
+  let available =
+    staff(5).length || workers().filter((p) => !(p.duty >= 0)).length;
   for (let b of [...projects])
     if (b.delivered >= b.total && available > 0) {
       finishSite(b);

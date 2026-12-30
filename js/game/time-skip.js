@@ -1,4 +1,35 @@
-// 시간 넘기기
+function skipShift() {
+  quickHaul();
+  if (
+    !staff(4).length &&
+    !staff(5).length &&
+    !workers().some((p) => !(p.duty >= 0))
+  )
+    return;
+  for (let i = 0; i < 4; i++) {
+    let team = staff(i);
+    if (!i) team = team.slice(0, farmland().length * 2);
+    if (eco.stock[i] >= limits()[i]) continue;
+    let pool = i
+        ? sources(i).sort(
+            (a, b) =>
+              +eco.orders[i].includes(b.id) - eco.orders[i].includes(a.id),
+          )
+        : [],
+      limit = outputLimit(i);
+    for (let p of team) {
+      let amount = Math.min(allotment(p, i), Math.ceil(limit / 2)),
+        was = eco.stock[i];
+      if (!i) give(0, amount);
+      else
+        for (let l of pool) {
+          if (amount <= 0 || eco.stock[i] >= limits()[i]) break;
+          amount -= extract(l, i, amount);
+        }
+      p.effort += (eco.stock[i] - was) / limit;
+    }
+  }
+}
 function skipTime(target) {
   let skipped = 0;
   while (!finished && t < target) {

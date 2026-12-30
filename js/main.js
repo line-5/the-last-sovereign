@@ -1,13 +1,13 @@
-// 게임 시작점
+titleScene();
 for (let o in ores) {
-  let b = document.createElement('button');
+  let b = document.createElement("button");
   b.innerHTML = '<span style="color:' + ores[o] + '">◆</span> ' + o;
   b.onclick = () => locate(o);
-  $('legend').append(b);
+  $("legend").append(b);
 }
 hook();
 slot();
 start(5142);
-$('note').hidden = true;
-askName('first');
+$("note").hidden = true;
+askName("first");
 requestAnimationFrame(draw);

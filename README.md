@@ -1,62 +1,23 @@
-# The Last Sovereign
+# The Last Sovereign · 최후의 통치자 v0.32
 
-2.5D 국가 경영·역사 시뮬레이션 게임입니다. (v0.08)
+브라우저에서 실행하는 한국어 왕국 경영 게임입니다.
 
-## 실행
+## 실행과 GitHub Pages 배포
 
-설치나 빌드 없이 `index.html`을 브라우저로 열면 됩니다.
+1. ZIP을 풀고 폴더 구조를 유지합니다. PC에서는 index.html을 열거나 해당 폴더에서 `python -m http.server 8000` 실행 후 http://localhost:8000 에 접속합니다.
+2. GitHub Pages가 사용하는 브랜치와 게시 폴더에 index.html, css, js, assets, README.md를 함께 업로드합니다. 이전 index.html과 같은 위치에 새 index.html이 있어야 합니다.
+3. 배포가 끝나면 첫 화면에 v0.32가 표시되는지 확인합니다. 이전 화면이 남으면 새로고침하고 Pages의 배포 커밋과 게시 폴더를 확인합니다. 저장 기록이 지워질 수 있으니 사이트 데이터 삭제는 피하세요.
 
-## 폴더 구조
+## 첫 플레이
 
-- `index.html`: 화면 구성
-- `css/style.css`: 화면 스타일
-- `assets/fonts/`: 글꼴과 라이선스
-- `js/`: 게임 코드
+- 이름을 입력하고 즉위합니다. WASD로 화면을 이동하고 휠로 확대합니다. 왕은 외출할 때까지 성에서 집무합니다.
+- 배치에서 주민의 일을 정하고 자원과 식량을 확인하세요. 건설할 건물과 부지를 선택하고 R 또는 회전 버튼으로 방향을 바꾼 뒤 확정합니다.
+- 국정에서 국명과 깃발, 세금과 법률, 관직과 세력 지지도를 관리합니다.
+- 군사에서 병영을 건설한 뒤 군대를 모집하고 원정합니다. 전투에서는 부대를 선택한 다음 목적지나 적을 누릅니다. 자동 지휘도 가능합니다. 수비대를 물리치고 성문을 부순 뒤 성 안으로 진입하세요.
+- 저장은 현재 브라우저와 사이트 주소에 귀속됩니다. v0.32 전용 저장 슬롯이 비어 있으면 기존 sovereign008, sovereign0071 순서로 찾아봅니다. 모든 구버전 기록의 호환이 보장되지는 않습니다.
 
-| 파일 | 역할 |
-|---|---|
-| `js/art/harvest-assets.js` | 농작물·광맥·작업 이펙트 픽셀아트 |
-| `js/core/setup.js` | DOM 참조, 전역 상태, 공용 그리기 도구 |
-| `js/art/nature.js` | 자연환경 오브제 생성기 |
-| `js/art/architecture.js` | 건축물 생성기 |
-| `js/ui/intro.js` | 즉위·왕 이름 설정 화면 |
-| `js/game/pathfinding.js` | 건물 출입구와 이동 경로 |
-| `js/game/work-orders.js` | 우선 작업 구역 지정 |
-| `js/game/construction.js` | 착공과 완공 |
-| `js/game/logistics.js` | 창고와 운송 |
-| `js/game/jobs.js` | 일자리 찾기 |
-| `js/game/planning.js` | 건물 회전과 도로 연결 |
-| `js/render/roads.js` | 도로 그리기 |
-| `js/render/wagons.js` | 수레 그리기 |
-| `js/render/construction.js` | 건설 현장과 운송 표시 |
-| `js/game/economy.js` | 자원, 거주, 외출 |
-| `js/game/bureaucracy.js` | 청원 처리와 행정 |
-| `js/game/work.js` | 직무 배정과 작업 |
-| `js/game/resources.js` | 채집, 재생, 식량 소비 |
-| `js/game/time-skip.js` | 시간 넘기기 |
-| `js/ui/hud.js` | 상단 정보 표시 |
-| `js/ui/council.js` | 왕국 관리 창 |
-| `js/ui/build-menu.js` | 건설 도감과 배치 |
-| `js/world/nature.js` | 식생·광맥 배치 |
-| `js/render/terrain-art.js` | 밭, 광맥, 작업 표시 |
-| `js/render/sprites.js` | 자연물 스프라이트와 자원 탐색 |
-| `js/world/generate.js` | 지형 생성 |
-| `js/game/session.js` | 화면 크기, 새 게임, 선택, 카메라 |
-| `js/art/characters.js` | 모듈형 캐릭터 생성기 |
-| `js/people/population.js` | 인물 데이터와 건국 가문 |
-| `js/people/lifecycle.js` | 출생, 이주, 사망, 계승 |
-| `js/people/behavior.js` | 일과, 외형, 상태 |
-| `js/ui/records.js` | 주민부와 연대기 |
-| `js/render/loop.js` | 매 프레임 갱신과 렌더링 |
-| `js/input/controls.js` | 마우스, 터치, 키보드 |
-| `js/core/save.js` | 저장과 불러오기 |
-| `js/main.js` | 게임 시작점 |
+## 코드 구성
 
-## 개발 시 주의
+index.html이 실행 순서를 관리합니다. js/core는 초기화와 저장, js/game은 경제·물류·국정·전투, js/people은 주민과 가족, js/world는 지도 생성, js/art와 js/render는 그래픽, js/input과 js/ui는 조작 및 화면을 담당합니다. 시작점은 js/main.js입니다.
 
-- ES 모듈이 아닌 일반 스크립트라서 모든 파일이 전역 범위를 공유합니다.
-- `index.html`의 `<script>` 순서를 바꾸면 게임이 시작되지 않을 수 있습니다.
-
-## 글꼴
-
-Noto Sans CJK KR 서브셋, SIL Open Font License 1.1 (`assets/fonts/LICENSE.txt`)
+이전 루트의 sovereign_*.js를 추가로 연결하지 마세요. 다음 배포에서 수정한 파일은 index.html의 버전 쿼리도 함께 갱신하세요. assets/fonts/font.js에는 Noto Sans CJK KR 일부 글자가 포함돼 있습니다. 라이선스는 assets/fonts/LICENSE.txt에 있습니다.

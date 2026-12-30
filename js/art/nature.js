@@ -1,4 +1,3 @@
-// 자연환경 오브제 생성기
 function NatureLib() {
   const W = 128,
     H = 160,
@@ -11,25 +10,29 @@ function NatureLib() {
     t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-  const hash = (s) => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261);
-  const P = (s) => s.split(' ').map((c) => '#' + c);
+  const hash = (s) =>
+    [...s].reduce(
+      (h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619),
+      2166136261,
+    );
+  const P = (s) => s.split(" ").map((c) => "#" + c);
   const LEAF = [
-    P('2c4a30 3f6338 577e41 759a4b 98b55c bfcf7c'),
-    P('1f3b2b 2e5232 436b37 5d853f 7fa04a a8bb62'),
-    P('4a2d22 71402a 99592f ba7b35 d2a044 e6c566'),
-    P('3a3b33 57574b 75746a 9a9a94 c4c8c6 eef0ec'),
+    P("2c4a30 3f6338 577e41 759a4b 98b55c bfcf7c"),
+    P("1f3b2b 2e5232 436b37 5d853f 7fa04a a8bb62"),
+    P("4a2d22 71402a 99592f ba7b35 d2a044 e6c566"),
+    P("3a3b33 57574b 75746a 9a9a94 c4c8c6 eef0ec"),
   ];
   const PINE = [
-    P('17322b 23463a 315944 446f4c 5f8757 87a569'),
-    P('122c29 1c3f35 29533e 3b6845 547f4d 769a5c'),
-    P('1b2e27 293f30 3a5237 506740 6d7e49 939858'),
-    P('142a2c 1f3b3a 2e4f49 456459 c3ced0 f0f3f1'),
+    P("17322b 23463a 315944 446f4c 5f8757 87a569"),
+    P("122c29 1c3f35 29533e 3b6845 547f4d 769a5c"),
+    P("1b2e27 293f30 3a5237 506740 6d7e49 939858"),
+    P("142a2c 1f3b3a 2e4f49 456459 c3ced0 f0f3f1"),
   ];
 
-  const BARK = P('2b201b 453327 5f4734 7b5e43 9a7a56 b89a70');
-  const BIRCH = P('3b3a35 77766a a7a594 c9c6b0 dfdcc4 f0ecd6');
-  const DEAD = P('2e2a27 484139 63594c 7f7362 9c8f7a b9ac94');
-  const STONE = P('34383a 4b5050 646964 80837a 9d9e90 bebcaa');
+  const BARK = P("2b201b 453327 5f4734 7b5e43 9a7a56 b89a70");
+  const BIRCH = P("3b3a35 77766a a7a594 c9c6b0 dfdcc4 f0ecd6");
+  const DEAD = P("2e2a27 484139 63594c 7f7362 9c8f7a b9ac94");
+  const STONE = P("34383a 4b5050 646964 80837a 9d9e90 bebcaa");
   function make(seed, season) {
     const r = rng(seed),
       layers = [],
@@ -40,7 +43,8 @@ function NatureLib() {
       return l;
     };
     g.shade = (pal, v) => pal[Math.max(0, Math.min(5, Math.floor(v)))];
-    g.dot = (l, x, y, c, w = 1, h = 1) => l.p.push([Math.round(x), Math.round(y), c, w, h]);
+    g.dot = (l, x, y, c, w = 1, h = 1) =>
+      l.p.push([Math.round(x), Math.round(y), c, w, h]);
     /* 굵기가 줄어드는 가지: 왼쪽 밝고 오른쪽 어두움 + 나뭇결 */
     g.limb = (l, x0, y0, x1, y1, a, b, pal = BARK) => {
       const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0)) + 1;
@@ -145,7 +149,11 @@ function NatureLib() {
     g.clump(g.layer(1), AX + lean, top + 6, 4, 8, PINE[g.season], true);
   }
   /* 활엽수: 수관 덩어리 [x,높이,반지름] 배치마다 가지가 연결됨 */
-  function broad(g, crown, { fork = 40, tw = 12, lean = 0, bark = BARK, birch } = {}) {
+  function broad(
+    g,
+    crown,
+    { fork = 40, tw = 12, lean = 0, bark = BARK, birch } = {},
+  ) {
     const t = g.layer(),
       fx = AX + lean,
       fy = AY - fork;
@@ -154,14 +162,30 @@ function NatureLib() {
     for (const [x, y, s] of crown) {
       const ex = AX + x,
         ey = AY - y;
-      g.limb(t, fx, fy + 3, (fx + ex) / 2 + g.R(-4, 4), (fy + ey) / 2, tw * 0.45, 3, bark);
+      g.limb(
+        t,
+        fx,
+        fy + 3,
+        (fx + ex) / 2 + g.R(-4, 4),
+        (fy + ey) / 2,
+        tw * 0.45,
+        3,
+        bark,
+      );
       g.limb(t, (fx + ex) / 2, (fy + ey) / 2, ex, ey, 3, 1, bark);
       for (let i = 0; i < 3; i++)
         g.limb(t, ex, ey, ex + g.R(-s, s), ey + g.R(-s, s * 0.4), 2, 1, bark);
     }
     if (birch)
       for (let i = 0; i < fork + 12; i += g.r() * 5 + 2)
-        g.dot(t, AX + (lean * i) / fork - g.R(1, tw / 2), AY - 6 - i, '#35332e', g.R(2, 5), 1);
+        g.dot(
+          t,
+          AX + (lean * i) / fork - g.R(1, tw / 2),
+          AY - 6 - i,
+          "#35332e",
+          g.R(2, 5),
+          1,
+        );
     for (const [x, y, s] of [...crown].sort((a, b) => b[1] - a[1])) {
       g.clump(
         g.layer(),
@@ -192,12 +216,28 @@ function NatureLib() {
     g.roots(l, AX, w, DEAD);
     g.limb(l, AX, AY - 2, AX + lean, AY - h, w, w * 0.5, DEAD);
     g.bare(l, AX + lean, AY - h, -1.57 + a, h * 0.3, w * 0.45, 3, DEAD);
-    g.bare(l, AX + lean * 0.6, AY - h * 0.62, -1.57 + b, h * 0.34, w * 0.4, 2, DEAD);
+    g.bare(
+      l,
+      AX + lean * 0.6,
+      AY - h * 0.62,
+      -1.57 + b,
+      h * 0.34,
+      w * 0.4,
+      2,
+      DEAD,
+    );
   }
   function old(g, crown, o) {
     broad(g, crown, o);
     const l = g.layer();
-    g.clump(l, AX - 2, AY - 20, 5, 9, P('17110e 1f1814 291f19 33261e 3d2e24 493629'));
+    g.clump(
+      l,
+      AX - 2,
+      AY - 20,
+      5,
+      9,
+      P("17110e 1f1814 291f19 33261e 3d2e24 493629"),
+    );
     for (let i = 0; i < 70; i++)
       g.dot(
         l,
@@ -210,7 +250,8 @@ function NatureLib() {
   }
   function bush(g, parts, berry) {
     const t = g.layer();
-    for (const [x, y, s] of parts) g.limb(t, AX + x * 0.3, AY, AX + x, AY - y, 3, 1);
+    for (const [x, y, s] of parts)
+      g.limb(t, AX + x * 0.3, AY, AX + x, AY - y, 3, 1);
     for (const [x, y, s] of [...parts].sort((a, b) => b[1] - a[1])) {
       g.clump(g.layer(0.6), AX + x, AY - y, s, s * 0.75, LEAF[g.season]);
       const l = g.layer(0.6);
@@ -220,7 +261,7 @@ function NatureLib() {
             by = AY - y + g.R(-s, s) * 0.5;
           if (g.season !== 3) {
             g.dot(l, bx, by, berry, 2, 2);
-            g.dot(l, bx, by, '#f4dfc0');
+            g.dot(l, bx, by, "#f4dfc0");
           }
         }
     }
@@ -237,9 +278,17 @@ function NatureLib() {
           v = g.R(1, 4.5);
         for (let k = 0; k < len; k++) {
           const t = k / len;
-          g.dot(l, x + b * t * t, y - k, g.shade(pal, v + t * 1.5), t < 0.4 ? 2 : 1, 1);
+          g.dot(
+            l,
+            x + b * t * t,
+            y - k,
+            g.shade(pal, v + t * 1.5),
+            t < 0.4 ? 2 : 1,
+            1,
+          );
         }
-        if (seedHead && i % 2 === 0) g.dot(l, x + b, y - len - 2, seedHead, 2, 4);
+        if (seedHead && i % 2 === 0)
+          g.dot(l, x + b, y - len - 2, seedHead, 2, 4);
       }
     }
   }
@@ -251,7 +300,7 @@ function NatureLib() {
         y = AY - g.R(h * 0.55, h);
       g.limb(l, AX + (x - AX) * 0.4, AY, x, y, 1, 1, LEAF[g.season]);
       if (g.season === 3) {
-        g.dot(l, x - 1, y - 1, '#a99b83', 3, 2);
+        g.dot(l, x - 1, y - 1, "#a99b83", 3, 2);
         continue;
       }
       const pts = [
@@ -280,7 +329,7 @@ function NatureLib() {
         g.dot(l, x + a, y + b, col, 2, 2);
         g.dot(l, x + a, y + b, light);
       }
-      g.dot(l, x, y, '#e8bd4b', 2, 2);
+      g.dot(l, x, y, "#e8bd4b", 2, 2);
     }
   }
   /* 바위: 보로노이 면 분할 + 면별 음영 + 모서리 광택 + 균열 + 이끼 */
@@ -318,13 +367,16 @@ function NatureLib() {
           continue;
         const k = face(x, y),
           f = faces[k];
-        let v = 2.5 - f[0] * 1.4 + (f[1] - 0.45) * 2.6 + f[2] + (g.r() - 0.5) * 0.8;
+        let v =
+          2.5 - f[0] * 1.4 + (f[1] - 0.45) * 2.6 + f[2] + (g.r() - 0.5) * 0.8;
         if (face(x - 1.5 / w, y + 1.5 / h) !== k) v += 1.3;
         else if (face(x + 1.5 / w, y - 1.5 / h) !== k) v -= 1.4;
         if (y < 0.08) v -= 1;
         let c = g.shade(STONE, v);
-        const m = Math.sin(px * 0.31 + f[0] * 7) + Math.sin(py * 0.47 + px * 0.13);
-        if (moss && y > 0.5 && m + y * 2 + g.r() > 3.1 - moss) c = g.shade(LEAF[g.season], v);
+        const m =
+          Math.sin(px * 0.31 + f[0] * 7) + Math.sin(py * 0.47 + px * 0.13);
+        if (moss && y > 0.5 && m + y * 2 + g.r() > 3.1 - moss)
+          c = g.shade(LEAF[g.season], v);
         g.dot(l, cx + px, base + py, c);
       }
     let x = cx + g.R(-w * 0.4, w * 0.4),
@@ -352,10 +404,10 @@ function NatureLib() {
             d > 0.86
               ? BARK[2]
               : (d * 5 + g.r() * 0.3) % 1 < 0.3
-                ? '#8d6842'
+                ? "#8d6842"
                 : x + y < 0
-                  ? '#d0ad75'
-                  : '#b99260',
+                  ? "#d0ad75"
+                  : "#b99260",
           );
       }
   }
@@ -381,7 +433,15 @@ function NatureLib() {
         );
       }
     }
-    g.limb(l, x0 + len * 0.35, y0 + len * slope * 0.35 - rad, x0 + len * 0.25, y0 - rad - 13, 5, 2);
+    g.limb(
+      l,
+      x0 + len * 0.35,
+      y0 + len * slope * 0.35 - rad,
+      x0 + len * 0.25,
+      y0 - rad - 13,
+      5,
+      2,
+    );
     rings(g, l, x0 + len, y0 + len * slope, Math.round(rad * 0.65), rad);
   }
   function stump(g, [w, h, jag, moss]) {
@@ -394,14 +454,21 @@ function NatureLib() {
       g.limb(l, x, AY - h, x + g.R(-2, 2), AY - h - g.R(5, 14), 4, 1);
     }
     for (let i = 0; i < moss; i++)
-      g.dot(l, AX - w + g.R(0, w), AY - g.R(1, h * 0.7), g.shade(LEAF[g.season], g.R(1, 5)), 2, 2);
+      g.dot(
+        l,
+        AX - w + g.R(0, w),
+        AY - g.R(1, h * 0.7),
+        g.shade(LEAF[g.season], g.R(1, 5)),
+        2,
+        2,
+      );
   }
 
   const D = [];
   const add = (cat, prefix, names, fns, sh) =>
     fns.forEach((fn, i) =>
       D.push({
-        id: `${prefix}_${String(i + 1).padStart(2, '0')}`,
+        id: `${prefix}_${String(i + 1).padStart(2, "0")}`,
         name: `${names} ${i + 1}`,
         category: cat,
         fn,
@@ -410,9 +477,9 @@ function NatureLib() {
     );
   const each = (a, f) => a.map((p) => (g) => f(g, p));
   add(
-    'pine',
-    'nature_pine',
-    '소나무',
+    "pine",
+    "nature_pine",
+    "소나무",
     each(
       [
         [118, 32, 9, 0, 24, 0.05],
@@ -427,9 +494,9 @@ function NatureLib() {
     [28, 22, 34, 30, 26, 32],
   );
   add(
-    'oak',
-    'nature_oak',
-    '참나무',
+    "oak",
+    "nature_oak",
+    "참나무",
     each(
       [
         [
@@ -495,9 +562,9 @@ function NatureLib() {
     34,
   );
   add(
-    'birch',
-    'nature_birch',
-    '자작나무',
+    "birch",
+    "nature_birch",
+    "자작나무",
     each(
       [
         [
@@ -541,9 +608,9 @@ function NatureLib() {
     22,
   );
   add(
-    'ancient',
-    'nature_ancient',
-    '고목',
+    "ancient",
+    "nature_ancient",
+    "고목",
     each(
       [
         [
@@ -575,9 +642,9 @@ function NatureLib() {
     38,
   );
   add(
-    'dead',
-    'nature_dead',
-    '죽은 나무',
+    "dead",
+    "nature_dead",
+    "죽은 나무",
     each(
       [
         [72, 11, 3, -0.5, 0.9],
@@ -589,9 +656,9 @@ function NatureLib() {
     20,
   );
   add(
-    'sapling',
-    'nature_sapling',
-    '어린 나무',
+    "sapling",
+    "nature_sapling",
+    "어린 나무",
     each(
       [
         [
@@ -622,9 +689,9 @@ function NatureLib() {
     10,
   );
   add(
-    'bush',
-    'nature_bush',
-    '덤불',
+    "bush",
+    "nature_bush",
+    "덤불",
     each(
       [
         [
@@ -656,7 +723,7 @@ function NatureLib() {
             [12, 14, 14],
             [0, 9, 11],
           ],
-          '#b64a3f',
+          "#b64a3f",
         ],
         [
           [
@@ -671,7 +738,7 @@ function NatureLib() {
             [10, 20, 12],
             [14, 8, 10],
           ],
-          '#5b5a9b',
+          "#5b5a9b",
         ],
       ],
       (g, [p, b]) => bush(g, p, b),
@@ -679,45 +746,45 @@ function NatureLib() {
     [20, 28, 15, 21, 23, 18],
   );
   add(
-    'grass',
-    'nature_grass',
-    '작은 풀',
+    "grass",
+    "nature_grass",
+    "작은 풀",
     each(
       [
         [28, 8, 13, 5],
         [40, 14, 10, 4],
         [24, 6, 22, 8],
         [36, 18, 8, 6],
-        [20, 9, 18, 3, '#c9b375'],
+        [20, 9, 18, 3, "#c9b375"],
         [48, 12, 15, 10],
         [16, 13, 6, 3],
-        [32, 10, 20, 6, '#a98d66'],
+        [32, 10, 20, 6, "#a98d66"],
       ],
       (g, p) => blades(g, ...p),
     ),
     8,
   );
   add(
-    'flower',
-    'nature_flower',
-    '꽃',
+    "flower",
+    "nature_flower",
+    "꽃",
     each(
       [
-        ['#e9e5d2', '#fff', 7, 18, 0],
-        ['#c5574c', '#ec927a', 5, 22, 2],
-        ['#7569aa', '#b3a7d8', 6, 30, 1],
-        ['#d9a536', '#f5da7a', 8, 16, 0],
-        ['#cc7f9e', '#f0b8c8', 6, 20, 2],
-        ['#547fae', '#9cc0dc', 9, 24, 1],
+        ["#e9e5d2", "#fff", 7, 18, 0],
+        ["#c5574c", "#ec927a", 5, 22, 2],
+        ["#7569aa", "#b3a7d8", 6, 30, 1],
+        ["#d9a536", "#f5da7a", 8, 16, 0],
+        ["#cc7f9e", "#f0b8c8", 6, 20, 2],
+        ["#547fae", "#9cc0dc", 9, 24, 1],
       ],
       flower,
     ),
     10,
   );
   add(
-    'stone',
-    'nature_stone',
-    '작은 돌',
+    "stone",
+    "nature_stone",
+    "작은 돌",
     each(
       [
         [[0, 0, 9, 8]],
@@ -743,9 +810,9 @@ function NatureLib() {
     [9, 13, 13, 16, 8, 19],
   );
   add(
-    'boulder',
-    'nature_boulder',
-    '큰 바위',
+    "boulder",
+    "nature_boulder",
+    "큰 바위",
     each(
       [
         [[[0, 0, 27, 31]], 1],
@@ -779,9 +846,9 @@ function NatureLib() {
     [30, 34, 39, 28, 42, 35],
   );
   add(
-    'log',
-    'nature_log',
-    '쓰러진 나무',
+    "log",
+    "nature_log",
+    "쓰러진 나무",
     each(
       [
         [72, 9, 0.5, 0],
@@ -793,9 +860,9 @@ function NatureLib() {
     [34, 38, 32],
   );
   add(
-    'stump',
-    'nature_stump',
-    '나무 그루터기',
+    "stump",
+    "nature_stump",
+    "나무 그루터기",
     each(
       [
         [11, 17, 0, 8],
@@ -808,13 +875,13 @@ function NatureLib() {
   );
 
   function canvas(w, h) {
-    const c = document.createElement('canvas');
+    const c = document.createElement("canvas");
     c.width = w;
     c.height = h;
     return c;
   }
   function get(id, season = 1, seed = 1) {
-    const key = id + ':' + season + ':' + seed;
+    const key = id + ":" + season + ":" + seed;
     if (cache.has(key)) return cache.get(key);
     const d = D.find((x) => x.id === id),
       g = make(hash(id) + seed, season);
@@ -827,7 +894,8 @@ function NatureLib() {
       if (season === 3 && deciduous)
         p = p.filter(
           (q) =>
-            !leafSet.has(q[2]) || ((q[0] * 7 + q[1] * 13) % 11 < 2 && LEAF[3].indexOf(q[2]) > 2),
+            !leafSet.has(q[2]) ||
+            ((q[0] * 7 + q[1] * 13) % 11 < 2 && LEAF[3].indexOf(q[2]) > 2),
         );
       if (!p.length) continue;
       let x = W,
@@ -841,15 +909,20 @@ function NatureLib() {
         Y = Math.max(Y, b + h);
       }
       const c = canvas(Math.ceil(X - x) + 1, Math.ceil(Y - y) + 1),
-        k = c.getContext('2d');
+        k = c.getContext("2d");
       for (const [a, b, col, w, h] of p) {
         k.fillStyle = col;
-        k.fillRect(a - x, b - y, Math.max(1, Math.round(w)), Math.max(1, Math.round(h)));
+        k.fillRect(
+          a - x,
+          b - y,
+          Math.max(1, Math.round(w)),
+          Math.max(1, Math.round(h)),
+        );
       }
       parts.push({ c, x, y, amp: l.amp, phase: l.phase });
     }
     const sc = canvas(W, H),
-      k = sc.getContext('2d'),
+      k = sc.getContext("2d"),
       rx = d.shadow,
       ry = Math.max(3, Math.round(rx * 0.4)),
       ox = Math.round(rx * 0.45),
@@ -858,7 +931,7 @@ function NatureLib() {
       for (let x = -rx; x <= rx; x++) {
         const q = (x / rx) ** 2 + (y / ry) ** 2;
         if (q <= 1 && (q < 0.65 || (x + y) & 1)) {
-          k.fillStyle = 'rgba(20,34,32,.34)';
+          k.fillStyle = "rgba(20,34,32,.34)";
           k.fillRect(AX + ox + x, AY + oy + y, 1, 1);
         }
       }
@@ -867,7 +940,13 @@ function NatureLib() {
     return s;
   }
   /* (x,y)는 지면에 닿는 바닥 중심. scale .5 = 기존 32×16 타일 */
-  function draw(ctx, id, x, y, { season = 1, seed = 1, time = 0, shadow = true, scale = 1 } = {}) {
+  function draw(
+    ctx,
+    id,
+    x,
+    y,
+    { season = 1, seed = 1, time = 0, shadow = true, scale = 1 } = {},
+  ) {
     const s = get(id, season, seed);
     ctx.save();
     ctx.imageSmoothingEnabled = false;
@@ -880,5 +959,13 @@ function NatureLib() {
     }
     ctx.restore();
   }
-  return { draw, get, list: D.map(({ fn, ...d }) => d), W, H, anchor: { x: AX, y: AY }, rng };
+  return {
+    draw,
+    get,
+    list: D.map(({ fn, ...d }) => d),
+    W,
+    H,
+    anchor: { x: AX, y: AY },
+    rng,
+  };
 }
