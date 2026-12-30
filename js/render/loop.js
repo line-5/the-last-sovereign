@@ -83,9 +83,16 @@ function draw(now) {
   working = people.filter((k) => k.target != null && !k.path.length);
   piles(c);
   traceCart(c);
-  for (let p of [...people, ...houses, ...visible].sort(
-    (a, b) => depthOf(a) - depthOf(b) || b.id - a.id,
-  )) {
+  for (let p of [
+    ...people,
+    ...houses,
+    ...visible,
+    ...(eco.walls || []).map((id) => tiles[id]),
+  ].sort((a, b) => depthOf(a) - depthOf(b) || b.id - a.id)) {
+    if (p.wall) {
+      drawWall(c, p);
+      continue;
+    }
     if (p.art) {
       if (plan) c.globalAlpha = 0.47;
       sprite(c, p);
@@ -129,6 +136,7 @@ function draw(now) {
             ? 0.42
             : 1,
         });
+        if (p.arch.includes("barracks")) drillYard(c, p);
         if (school(p)) {
           rect(c, p.X - 10, p.Y - 14, 20, 8, "#3c281c");
           rect(c, p.X - 9, p.Y - 13, 18, 6, "#eed695");
@@ -164,6 +172,7 @@ function draw(now) {
   HarvestAssets.drawParticles(c);
   workSigns(c);
   preview(c);
+  wallPreview(c);
   c.restore();
   let night = clamp((Math.abs(12 - h) - 4.7) / 2.5, 0, 1);
   if (night) {

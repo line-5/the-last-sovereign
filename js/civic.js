@@ -1,7 +1,7 @@
 const rollAge = (a, b) => a + Math.floor(rand() * (b - a + 1));
 const school = (b) => b.arch === "building_noble_02";
 const eligible = () =>
-  people.filter((p) => p !== king && age(p) >= 18 && age(p) < 75);
+  people.filter((p) => p !== king && !p.company && age(p) >= 18 && age(p) < 75);
 const office = (p) => Object.keys(POSTS).find((k) => eco?.p2?.min[k] === p.id);
 function setRoyalAge(n) {
   const adjust = (p, y) => {
@@ -33,7 +33,6 @@ function syncOffices() {
         p.formerDuty = p.duty ?? -1;
         assign(p, -1);
       }
-      if (s.gen === p.id) s.gen = null;
     } else if (p.formerDuty != null) {
       assign(p, eligible().includes(p) ? p.formerDuty : -1);
       delete p.formerDuty;
@@ -42,8 +41,7 @@ function syncOffices() {
 }
 function faction(p) {
   if (age(p) < 18 || p === king || p.died != null) return "";
-  if (office(p) || ST().gen === p.id || p.parents.includes(king.id))
-    return "귀족";
+  if (office(p) || captain(p) || p.parents.includes(king.id)) return "귀족";
   if (p.duty === 4 || p.job === "merchant") return "상인";
   return "노동자";
 }
@@ -54,7 +52,9 @@ function attend(p, h) {
   if (!b) return false;
   let spots = [...new Set(beside(b).filter((l) => access.has(l.id)))];
   if (!spots.length) return false;
-  const group = people.filter(q=>study ? age(q)>=6 && age(q)<18 : office(q));
+  const group = people.filter((q) =>
+    study ? age(q) >= 6 && age(q) < 18 : office(q),
+  );
   let dest = spots[group.indexOf(p) % spots.length];
   if (!go(p, [dest])) return false;
   p.action = study ? "수업" : POSTS[office(p)] + " 집무";
@@ -107,52 +107,6 @@ function requestEntry() {
   win.oncancel = (e) => e.preventDefault();
   keys = {};
   win.showModal();
-}
-function observe(i) {
-  const q = ST().rivals[i],
-    win = $("realm");
-  keys = {};
-  win.replaceChildren();
-  node("small", "망원경　/　주변국 정찰", win);
-  const bar = node("div", "", win, "row");
-  ST().rivals.forEach((r, j) => uiBtn(bar, r.name, () => observe(j), i === j));
-  uiBtn(bar, "닫기", () => win.close());
-  const cv = siegeMap(q),
-    c = cv.getContext("2d");
-  cv.style.cssText =
-    "display:block;width:100%;margin:12px 0;border-radius:12px;image-rendering:pixelated";
-  for (let j = 0; j < 4 + i; j++)
-    A.draw(
-      c,
-      "building_" + ["wood_04", "stone_02", "farm_01"][i],
-      105 + (j % 3) * 110,
-      110 + Math.floor(j / 3) * 182,
-      { scale: 0.45 },
-    );
-  for (let n = 0; n < Math.min(18, Math.ceil(q.power / 5)); n++)
-    C.draw(
-      c,
-      C.preset("guard", n + 27),
-      376 - (n % 6) * 42,
-      174 + Math.floor(n / 6) * 18,
-      { scale: 0.55, dir: 3, anim: "idle", frame: 0 },
-    );
-  win.append(cv);
-  node(
-    "b",
-    q.name +
-      " · " +
-      (q.owned ? "점령지" : "독립국") +
-      "　병력 " +
-      Math.round(q.power) +
-      "　성벽 " +
-      q.wall +
-      "단계",
-    win,
-  );
-  node("p", "정찰도 · 병사 그림 하나는 약 5명을 나타냅니다.", win);
-  uiBtn(win, "군사 보기", () => stateUI("군사"));
-  if (!win.open) win.showModal();
 }
 function radar(p, root) {
   let cv = node("canvas", "", root, "radar");

@@ -47,7 +47,10 @@ function refreshHUD() {
   let state = ST();
   $("treasury").textContent =
     Math.floor(state.gold) + " 금 · 영토 " + state.land;
-  $("arms").textContent = "군사 " + (state.army.s + state.army.a);
+  document.querySelector("#crownNav .on").textContent = state.dispute
+    ? "국정 !"
+    : "국정";
+  $("arms").textContent = "군사 " + soldiers();
   $("landName").textContent = state.nation + " 군도";
   let cap = limits(),
     n = people.length;

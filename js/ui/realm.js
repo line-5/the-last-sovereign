@@ -1,13 +1,14 @@
-function stateUI(tab = "군주") {
+function stateUI(tab = ST().dispute ? "정쟁" : "군주") {
   const s = ST(),
     win = $("realm");
+  win.classList.remove("cartography");
   win.replaceChildren();
   if (!win.open) win.showModal();
   keys = {};
   node("h2", s.nation + " · 국정", win);
   const top = node("div", "", win, "row");
-  for (const n of ["군주", "재정·법", "인사·세력", "군사"])
-    uiBtn(top, n, () => stateUI(n), n === tab);
+  for (const n of ["군주", "재정·법", "인사·세력", "정쟁", "군사", "외교"])
+    uiBtn(top, n, () => (n === "외교" ? observe(0) : stateUI(n)), n === tab);
   uiBtn(top, "닫기", () => win.close());
   const metrics = node("div", "", win, "metrics");
   for (let [k, v] of [
@@ -123,5 +124,6 @@ function stateUI(tab = "군주") {
         : "안정 국가 조건: 치안 70↑, 부패 20↓, 모든 세력 50↑",
     );
   }
+  if (tab === "정쟁") courtPanel(win, again);
   if (tab === "군사") warPanel(row, pick, again);
 }

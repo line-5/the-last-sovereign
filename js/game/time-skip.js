@@ -47,12 +47,14 @@ function skipTime(target) {
     // Vacant offices and supply shortages stop the jump for a player decision.
     for (let n = delta; n > 0; n -= 60) bureaucracy(Math.min(n, 60));
     if (next % 720 === 0) skipShift();
-    if (next%1440===720 && houses.some(school)) {
-      for (const p of people) if(age(p)>=6 && age(p)<18 && p.schoolDay!==day()){
-        p.schoolDay=day();
-        p.study=(p.study||0)+1;
-        p.education=Math.min(4,Math.floor(p.study/5));
-      }
+    if (next % 1440 === 720) drillSkip();
+    if (next % 1440 === 720 && houses.some(school)) {
+      for (const p of people)
+        if (age(p) >= 6 && age(p) < 18 && p.schoolDay !== day()) {
+          p.schoolDay = day();
+          p.study = (p.study || 0) + 1;
+          p.education = Math.min(4, Math.floor(p.study / 5));
+        }
     }
     t = next;
     if (t % 720 === 0) {
@@ -64,7 +66,8 @@ function skipTime(target) {
         settle();
         successionJobs();
       }
-      if (eco.petition || eco.missing || eco.queue.length > 15) break;
+      if (eco.petition || ST().dispute || eco.missing || eco.queue.length > 15)
+        break;
     }
   }
   if (skipped)

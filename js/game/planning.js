@@ -26,6 +26,7 @@ function paveStart() {
   $("place").disabled = true;
 }
 function roadPoint(l) {
+  if (wallMode) return wallPoint(l);
   if (!l || !access.has(l.id)) return notify("마을과 연결된 평지를 선택하세요");
   if (roadStart == null || roadLine.length) {
     roadStart = l.id;
@@ -42,6 +43,7 @@ function roadPoint(l) {
   $("place").disabled = !n || cost > eco.stock[2];
 }
 function pave() {
+  if (wallMode) return commitWall();
   let ids = roadLine.filter((i) => !isRoad(tiles[i])),
     cost = Math.ceil(ids.length / 3);
   if (!cost || cost > eco.stock[2] || ids.some((i) => !tiles[i].walk)) return;

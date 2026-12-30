@@ -6,9 +6,9 @@
       name="viewport"
       content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"
     />
-    <title>The Last Sovereign · v0.33</title>
-    <script src="./assets/fonts/font.js?v=033"></script>
-    <link rel="stylesheet" href="./css/style.css?v=033" />
+    <title>The Last Sovereign · v0.34</title>
+    <script src="./assets/fonts/font.js?v=034"></script>
+    <link rel="stylesheet" href="./css/style.css?v=034" />
   </head>
   <body>
     <canvas id="v"></canvas>
@@ -19,7 +19,7 @@
         </svg>
         <div>
           <strong>THE LAST SOVEREIGN</strong
-          ><small>최후의 통치자　 ·　 v0.33</small>
+          ><small>최후의 통치자　 ·　 v0.34</small>
         </div>
       </div>
       <div class="row">
@@ -119,11 +119,11 @@
         </svg>
         왕 보기
       </button>
-      <button id="scope" onclick="lens()" title="망원경 (Q)">
+      <button id="scope" onclick="lens()" title="세계 지도 · 외교 (Q)">
         <svg viewBox="0 0 24 24">
           <path d="M2 12l6-3 2 5-6 2zM8 8l11-6 4 9-12 4zM13 15l-4 7m4-7 5 7" />
         </svg>
-        망원경
+        세계 지도
       </button>
       <button onclick="zoom(z / 1.3)">−</button><b id="mag"></b
       ><button onclick="zoom(z * 1.3)">＋</button>
@@ -160,7 +160,7 @@
     <dialog id="intro">
       <canvas width="420" height="154" id="bannerArt"></canvas>
       <div id="coronation">
-        <small>THE LAST SOVEREIGN　·　v0.33</small>
+        <small>THE LAST SOVEREIGN　·　v0.34</small>
         <h2>최후의 통치자</h2>
         <label for="monarch">왕의 이름을 정하세요</label
         ><input
@@ -191,8 +191,10 @@
     <dialog id="catalog">
       <button style="float: right" onclick="$('catalog').close()">닫기</button>
       <h2>건설 도감</h2>
-      <button class="on" onclick="paveStart()">도로 연결</button>　R 또는 회전
-      버튼으로 방향 변경
+      <button class="on" onclick="paveStart()">도로 연결</button>
+      <button onclick="wallStart()">성벽 연결</button>
+      <button onclick="wallStart(true)">성벽 철거</button>　R 또는 회전 버튼으로
+      방향 변경
       <p>
         <b id="buildStock"></b><br />건물을 고르면 놓을 자리가 표시됩니다.
         초록색은 건설 가능, 주황색은 자재 부족입니다. 부지의 나무는 정리되며
@@ -258,9 +260,19 @@
       <p>
         왼쪽 위 자원 버튼으로 광맥을 찾고 달력에 따라 변하는 계절을 확인하세요.
       </p>
+      <p>
+        군사에서 병영을 건설하고 주민을 선발하세요. 부대원 한 명을 지휘관으로
+        임명해야 다른 대원이 훈련합니다. 08~18시에 훈련 참관을 눌러 보세요.
+      </p>
+      <p>
+        세계 지도에서 교섭하거나 선택 부대를 파견하세요. 벨로르는 육로, 카르한과
+        모르덴은 해로로 이동합니다. 건설 도감에서 성벽을 연결하면 도로에 성문이
+        생깁니다.
+      </p>
+      <p>국정에 느낌표가 보이면 정쟁에서 안건 기한을 확인하세요.</p>
       <p>WASD 또는 드래그로 시점을 옮기세요. 통치자는 원래 자리에 남습니다.</p>
       <p>
-        휠 · 두 손가락　확대 및 축소<br />Q　이웃 나라 관찰<br />F　통치자에게
+        휠 · 두 손가락　확대 및 축소<br />Q　세계 지도와 외교<br />F　통치자에게
         복귀<br />Space　시간 정지 / 재개<br />미니맵　해당 위치로 이동
       </p>
       주민을 누르면 따라가며 관찰합니다. 비어 있는 지면을 누른 뒤 ‘통치자
@@ -273,48 +285,54 @@
     </dialog>
     <dialog id="realm"></dialog>
     <dialog id="war"></dialog>
-    <script src="./js/art/harvest-assets.js?v=033"></script>
-    <script src="./js/core/setup.js?v=033"></script>
-    <script src="./js/art/nature.js?v=033"></script>
-    <script src="./js/art/architecture.js?v=033"></script>
-    <script src="./js/ui/intro.js?v=033"></script>
-    <script src="./js/game/pathfinding.js?v=033"></script>
-    <script src="./js/game/work-orders.js?v=033"></script>
-    <script src="./js/game/construction.js?v=033"></script>
-    <script src="./js/game/logistics.js?v=033"></script>
-    <script src="./js/game/jobs.js?v=033"></script>
-    <script src="./js/game/planning.js?v=033"></script>
-    <script src="./js/render/roads.js?v=033"></script>
-    <script src="./js/render/wagons.js?v=033"></script>
-    <script src="./js/render/construction.js?v=033"></script>
-    <script src="./js/game/economy.js?v=033"></script>
-    <script src="./js/people/housing.js?v=033"></script>
-    <script src="./js/game/bureaucracy.js?v=033"></script>
-    <script src="./js/game/work.js?v=033"></script>
-    <script src="./js/game/resources.js?v=033"></script>
-    <script src="./js/game/time-skip.js?v=033"></script>
-    <script src="./js/ui/hud.js?v=033"></script>
-    <script src="./js/ui/build-menu.js?v=033"></script>
-    <script src="./js/world/nature.js?v=033"></script>
-    <script src="./js/render/terrain-art.js?v=033"></script>
-    <script src="./js/render/sprites.js?v=033"></script>
-    <script src="./js/world/generate.js?v=033"></script>
-    <script src="./js/game/session.js?v=033"></script>
-    <script src="./js/ui/selection.js?v=033"></script>
-    <script src="./js/art/characters.js?v=033"></script>
-    <script src="./js/people/population.js?v=033"></script>
-    <script src="./js/people/lifecycle.js?v=033"></script>
-    <script src="./js/people/behavior.js?v=033"></script>
-    <script src="./js/ui/records.js?v=033"></script>
-    <script src="./js/render/loop.js?v=033"></script>
-    <script src="./js/input/controls.js?v=033"></script>
-    <script src="./js/core/save.js?v=033"></script>
-    <script src="./js/art/fortress.js?v=033"></script>
-    <script src="./js/game/depot.js?v=033"></script>
-    <script src="./js/game/state.js?v=033"></script>
-    <script src="./js/ui/realm.js?v=033"></script>
-    <script src="./js/game/war.js?v=033"></script>
-    <script src="./js/civic.js?v=033"></script>
-    <script src="./js/main.js?v=033"></script>
+    <script src="./js/art/harvest-assets.js?v=034"></script>
+    <script src="./js/core/setup.js?v=034"></script>
+    <script src="./js/art/nature.js?v=034"></script>
+    <script src="./js/art/architecture.js?v=034"></script>
+    <script src="./js/ui/intro.js?v=034"></script>
+    <script src="./js/game/pathfinding.js?v=034"></script>
+    <script src="./js/game/work-orders.js?v=034"></script>
+    <script src="./js/game/construction.js?v=034"></script>
+    <script src="./js/game/logistics.js?v=034"></script>
+    <script src="./js/game/jobs.js?v=034"></script>
+    <script src="./js/game/planning.js?v=034"></script>
+    <script src="./js/render/roads.js?v=034"></script>
+    <script src="./js/render/wagons.js?v=034"></script>
+    <script src="./js/render/construction.js?v=034"></script>
+    <script src="./js/game/economy.js?v=034"></script>
+    <script src="./js/people/housing.js?v=034"></script>
+    <script src="./js/game/bureaucracy.js?v=034"></script>
+    <script src="./js/game/work.js?v=034"></script>
+    <script src="./js/game/resources.js?v=034"></script>
+    <script src="./js/game/time-skip.js?v=034"></script>
+    <script src="./js/ui/hud.js?v=034"></script>
+    <script src="./js/ui/build-menu.js?v=034"></script>
+    <script src="./js/world/nature.js?v=034"></script>
+    <script src="./js/render/terrain-art.js?v=034"></script>
+    <script src="./js/render/sprites.js?v=034"></script>
+    <script src="./js/world/generate.js?v=034"></script>
+    <script src="./js/game/session.js?v=034"></script>
+    <script src="./js/ui/selection.js?v=034"></script>
+    <script src="./js/art/characters.js?v=034"></script>
+    <script src="./js/people/population.js?v=034"></script>
+    <script src="./js/people/lifecycle.js?v=034"></script>
+    <script src="./js/people/behavior.js?v=034"></script>
+    <script src="./js/ui/records.js?v=034"></script>
+    <script src="./js/render/loop.js?v=034"></script>
+    <script src="./js/input/controls.js?v=034"></script>
+    <script src="./js/core/save.js?v=034"></script>
+    <script src="./js/art/fortress.js?v=034"></script>
+    <script src="./js/game/depot.js?v=034"></script>
+    <script src="./js/game/state.js?v=034"></script>
+    <script src="./js/ui/realm.js?v=034"></script>
+    <script src="./js/game/war.js?v=034"></script>
+    <script src="./js/civic.js?v=034"></script>
+    <script src="./js/game/companies.js?v=034"></script>
+    <script src="./js/art/drill.js?v=034"></script>
+    <script src="./js/game/walls.js?v=034"></script>
+    <script src="./js/game/court.js?v=034"></script>
+    <script src="./js/art/atlas.js?v=034"></script>
+    <script src="./js/ui/campaign.js?v=034"></script>
+    <script src="./js/main.js?v=034"></script>
   </body>
 </html>

@@ -86,7 +86,9 @@ function profile(id) {
   root.replaceChildren();
   root.scrollTop = 0;
   let r = node("div", "", root, "bio");
-  portrait(p, r); radar(p,root);
+  portrait(p, r);
+  radar(p, root);
+  if (p.company) node("p", serviceLine(p), root);
   let meta = node("div", "", r);
   node("b", p.name + " · " + age(p) + "세 · " + label(p), meta);
   node(

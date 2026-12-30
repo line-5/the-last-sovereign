@@ -135,10 +135,6 @@ function realmLayer(c) {
         if (l?.walk) OBJ.draw(c, "border", l.X, l.Y, s.flag);
       }
   if (soldiers()) OBJ.draw(c, "tent", gate.X - 40, gate.Y + 6, s.flag);
-  for (let i = 0; i < staffGuards(); i++)
-    C.draw(c, C.preset("guard", i + 3), gate.X - 13 + i * 11, gate.Y + 9, {
-      scale: 0.3,
-    });
 }
 function siegeMap(q) {
   let cv = document.createElement("canvas");

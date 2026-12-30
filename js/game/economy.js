@@ -36,7 +36,7 @@ function bill(id) {
       palace: [70, 80, 35],
       church: [35, 42, 12],
       noble: [29, 32, 10],
-      barracks: [22, 17, 8],
+      barracks: [16, 8, 0],
       market: [20, 10, 1],
       smithy: [16, 15, 5],
       tavern: [19, 14, 3],

@@ -16,9 +16,9 @@ const ST = () =>
     land: 1,
     days: 0,
     rivals: [
-      ["벨로르", "#2f4a7c", 30, 1],
-      ["카르한", "#46603d", 55, 2],
-      ["모르덴", "#4d2e5c", 90, 3],
+      ["벨로르", "#2f4a7c", 4, 1],
+      ["카르한", "#46603d", 7, 2],
+      ["모르덴", "#4d2e5c", 10, 3],
     ].map(([name, col, power, wall]) => ({
       name,
       col,
@@ -46,17 +46,15 @@ function talent(id, salt) {
 const skill = (id) =>
     Math.min(10, talent(id, 31) + (archive[id]?.education || 0)),
   greed = (id) => talent(id, 173),
-  leadership = (id) => talent(id, 419),
+  leadership = (id) =>
+    Math.min(10, talent(id, 419) + Math.floor(archive[id]?.commandXP || 0)),
   clampP = (v) => Math.max(0, Math.min(100, v));
 const remember = (id, text, d) => {
   const m = (ST().mem[id] ??= { like: 50, log: [] });
   m.like = clampP(m.like + d);
   m.log = [day() + "일 " + text, ...m.log].slice(0, 5);
 };
-const soldiers = () => {
-  const a = ST().army;
-  return a.s + a.a + a.c * 4;
-};
+const soldiers = () => people.filter((p) => p.company).length;
 function appoint(k, id) {
   const s = ST(),
     old = s.min[k];
@@ -85,9 +83,10 @@ function stateDay() {
     m = s.min,
     L = s.laws;
   s.days++;
+  reconcileService();
   for (const k in m) if (!eligible().includes(archive[m[k]])) delete m[k];
   syncOffices();
-  if (s.gen != null && !workers().includes(archive[s.gen])) s.gen = null;
+
   const guards = staffGuards();
   const income = Math.round(
     (people.length *
@@ -99,14 +98,10 @@ function stateDay() {
   );
   s.gold = Math.max(
     0,
-    s.gold +
-      income -
-      guards * 2 -
-      soldiers() -
-      (L.audit ? 5 : 0) -
-      (L.relief ? 8 : 0),
+    s.gold + income - soldiers() - (L.audit ? 5 : 0) - (L.relief ? 8 : 0),
   );
   s.income = income;
+  politicsDay();
   const goal = clampP(
     50 +
       guards * 6 +
@@ -143,14 +138,6 @@ function stateDay() {
     s.fed = eco.stock[0] >= n;
     withdraw(0, Math.min(n, eco.stock[0]));
   }
-  for (const q of s.rivals)
-    if (!q.owned) {
-      q.power += rand() * 0.8;
-      if (rand() < 0.03 && q.power > soldiers() * 2 + guards * 5 + 20) {
-        s.gold = Math.floor(s.gold * 0.8);
-        notify(q.name + "의 약탈! 국고의 20%를 잃었습니다");
-      }
-    }
+  foreignDay();
 }
-const staffGuards = () =>
-  Math.min(countB("barracks") * 3 + 1, Math.floor(ST().order < 40 ? 4 : 2));
+const staffGuards = () => people.filter((p) => p.company && !wounded(p)).length;

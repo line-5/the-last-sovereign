@@ -4,63 +4,7 @@ const UT = {
   a: { n: "궁병", cost: 20, size: 5, hp: 70, dmg: 6, range: 120, v: 30 },
   c: { n: "투석기", cost: 80, size: 1, hp: 90, dmg: 28, range: 180, v: 14 },
 };
-function warPanel(row, pick, again) {
-  const s = ST(),
-    a = s.army;
-  if (!countB("barracks")) {
-    let hint = node(
-      "div",
-      "병영을 지으면 병력을 모집할 수 있습니다. ",
-      $("realm"),
-      "hint",
-    );
-    uiBtn(hint, "병영 건설", () => {
-      $("realm").close();
-      choose("building_barracks");
-    });
-  }
-  for (const k in UT) {
-    const u = UT[k];
-    uiBtn(
-      row(`${u.n} ${a[k]}${k === "c" ? "대" : "명"} · ${u.cost}금`),
-      "모집",
-      () => {
-        if (!countB("barracks")) return notify("먼저 병영을 건설하세요");
-        if (s.gold < u.cost) return notify("금이 부족합니다");
-        s.gold -= u.cost;
-        a[k] += u.size;
-        again();
-      },
-      !countB("barracks") || s.gold < u.cost,
-    );
-  }
-  pick(
-    "장군",
-    [
-      ["", "없음"],
-      ...workers().map((p) => [
-        p.id,
-        p.name + " (통솔 " + leadership(p.id) + ")",
-      ]),
-    ],
-    s.gen ?? "",
-    (v) => (s.gen = v === "" ? null : +v),
-  );
-  for (const q of s.rivals)
-    uiBtn(
-      row(
-        `${q.name} · 병력 ${Math.round(q.power)} · 성벽 ${q.wall}단계${q.owned ? " · 점령함" : ""}`,
-      ),
-      "공격",
-      () => {
-        if (!(a.s + a.a)) return notify("병사가 필요합니다");
-        $("realm").close();
-        battle(q);
-      },
-      q.owned || !(a.s + a.a),
-    );
-}
-function battle(q) {
+function battle(q, unit, team) {
   const s = ST(),
     win = $("war"),
     prev = speed;
@@ -78,7 +22,7 @@ function battle(q) {
   cv.height = 360;
   const g = cv.getContext("2d");
   g.imageSmoothingEnabled = false;
-  const lead = s.gen != null ? leadership(s.gen) : 0,
+  const lead = leadership(unit.lead),
     units = [],
     add = (side, k, x, y, n) =>
       units.push({
@@ -92,22 +36,18 @@ function battle(q) {
         fat: 0,
         goal: null,
       });
-  const split = (k, x) => {
-    let n = s.army[k],
-      i = 0,
-      m = k === "c" ? 1 : 10;
-    while (n > 0 && i < 4) {
-      const v = i === 3 ? n : Math.min(m, n);
-      add(0, k, x, 70 + i * 70 + (k === "a" ? 30 : k === "c" ? 50 : 0), v);
-      n -= v;
-      i++;
-    }
-  };
-  split("s", 110);
-  split("a", 60);
-  split("c", 25);
+  const equipment = s.army.c;
+  for (let j = 0; j < team.length; j++) {
+    const p = team[j];
+    add(0, p.arm, 105 - 35 * Math.floor((j % 18) / 6), 55 + (j % 6) * 48, 1);
+    const f = units.at(-1);
+    f.person = p;
+    f.factor = combatFactor(p);
+    f.mor += Math.min(15, (p.drill || 0) / 6);
+  }
+  for (let j = 0; j < equipment; j++) add(0, "c", 18, 65 + j * 68, 1);
   const total = Math.max(1, Math.round(q.power)),
-    foe = Math.min(6, Math.ceil(total / 10));
+    foe = Math.min(6, Math.ceil(total / 2));
   for (let i = 0; i < Math.min(6, foe); i++)
     add(
       1,
@@ -116,7 +56,7 @@ function battle(q) {
       60 + i * 50,
       Math.floor(total / foe) + Number(i < total % foe),
     );
-  let gateHp = q.wall * 150,
+  let gateHp = q.wall * 90,
     sel = null,
     auto = false,
     done = false,
@@ -129,18 +69,32 @@ function battle(q) {
   const end = (won) => {
     if (done) return;
     done = true;
-    for (const k in s.army)
-      s.army[k] = units
-        .filter((u) => !u.side && u.k === k)
-        .reduce(
-          (n, u) => n + Math.ceil((u.n * Math.max(0, u.hp)) / UT[k].hp),
-          0,
-        );
+    let injured = 0;
+    s.army.c = units.filter((u) => !u.side && u.k === "c" && u.hp > 0).length;
+    for (const f of units)
+      if (f.person) {
+        if (f.hp <= 0 || f.mor <= 15) {
+          f.person.recover = day() + 3;
+          injured++;
+          assign(f.person, -1);
+        } else if (f.hp < UT[f.k].hp || won)
+          f.person.drill = Math.min(100, (f.person.drill || 0) + 2);
+      }
+    writeLog(
+      unit.name +
+        " · " +
+        q.name +
+        (won ? " 점령" : " 퇴각") +
+        " · 부상 " +
+        injured +
+        "명",
+      team.map((p) => p.id),
+    );
     if (won) {
       q.owned = true;
       s.land++;
       s.gold += 150;
-      writeLog(q.name + "을(를) 점령했습니다", []);
+      writeLog(q.name + " 점령 완료", []);
     } else {
       const defenders = units.filter((u) => u.side);
       const losses = defenders.reduce(
@@ -154,7 +108,7 @@ function battle(q) {
     notify(
       won ? q.name + " 점령! 영토가 넓어졌습니다" : "원정군이 물러났습니다",
     );
-    if (s.rivals.every((r) => r.owned)) notify("아르덴 군도를 통일했습니다");
+    if (s.rivals.every((r) => r.owned)) notify("군도 통일을 달성했습니다");
   };
   const autoBtn = uiBtn(bar, "자동 지휘", () => {
     auto = !auto;
@@ -182,7 +136,7 @@ function battle(q) {
       hit = units.find((u) => u.hp > 0 && d(u, p) < 20);
     if (hit && !hit.side) {
       sel = hit;
-      info.textContent = `${UT[hit.k].n} ${hit.n} · 사기 ${hit.mor | 0} · 피로 ${hit.fat | 0}`;
+      info.textContent = `${hit.person?.name || ""} ${UT[hit.k].n} ${hit.n} · 사기 ${hit.mor | 0} · 피로 ${hit.fat | 0}`;
     } else if (sel)
       sel.goal =
         hit ||
@@ -192,10 +146,11 @@ function battle(q) {
   };
   function tick(now) {
     if (done) return;
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const dt = clamp((now - last) / 1000, 0, 0.05);
     last = now;
     for (const u of units) {
       if (u.hp <= 0) continue;
+      u.fighting = u.moving = false;
       const T = UT[u.k];
       if (u.mor <= 15) {
         u.x += (u.side ? 1 : -1) * 40 * dt;
@@ -221,12 +176,13 @@ function battle(q) {
         tg = near;
       if (tg === gateT && gateHp <= 0) tg = u.goal = null;
       if (!tg) continue;
+      if (!u.side && gateHp > 0 && u.k === "s" && tg.x > 418) tg = gateT;
       const foeT = tg.gate || (tg.hp > 0 && tg.side !== u.side),
         reach = foeT ? (tg.gate ? Math.max(24, T.range) : T.range) : 3,
         dist = d(u, tg);
       if (dist > reach) {
         if (u.side && u.k === "a" && gateHp > 0) continue;
-        const v = T.v * (1 - u.fat / 200) * dt;
+        const v = T.v * (u.person ? fit(u.person) : 1) * (1 - u.fat / 200) * dt;
         let nx = u.x + ((tg.x - u.x) / dist) * v,
           ny = u.y + ((tg.y - u.y) / dist) * v;
         if (!u.side && nx > 418 && u.x <= 418) {
@@ -236,11 +192,17 @@ function battle(q) {
             ny = u.y + Math.sign(180 - u.y) * v;
           }
         }
+        u.moving = true;
         u.x = nx;
         u.y = ny;
         u.fat = Math.min(100, u.fat + dt * 2);
       } else if (foeT) {
-        const power = T.dmg * Math.sqrt(u.n / 5) * (1 - u.fat / 200) * dt;
+        u.fighting = true;
+        const power =
+          T.dmg *
+          (u.person ? u.factor : Math.sqrt(u.n / 2)) *
+          (1 - u.fat / 200) *
+          dt;
         u.fat = Math.min(100, u.fat + dt * 3);
         if (T.range > 50 && Math.random() < dt * 3)
           shots.push({ x: u.x, y: u.y - 12, tx: tg.x, ty: tg.y, t: 0, k: u.k });
@@ -269,18 +231,21 @@ function battle(q) {
       }
       if (u.k === "c") OBJ.draw(g, "catapult", u.x, u.y, col);
       else
-        for (let i = 0; i < 3; i++)
+        for (let i = 0; i < Math.min(3, u.n); i++)
           C.draw(
             g,
             {
-              ...C.preset("guard", u.side * 9 + i + 1),
+              ...C.preset(
+                u.k === "a" ? "archer" : "guard",
+                u.person?.look ?? u.side * 9 + i + 1,
+              ),
               item: u.k === "a" ? "bow" : "spear",
               cloak: u.side ? 3 : 1,
             },
-            u.x - 10 + i * 10,
+            u.x - (Math.min(3, u.n) - 1) * 5 + i * 10,
             u.y + (i % 2) * 5,
             {
-              anim: u.goal ? "walk" : "idle",
+              anim: u.fighting ? "work" : u.moving ? "walk" : "idle",
               dir: u.side ? 2 : 6,
               frame: ((now / 110) | 0) % 4,
               scale: 0.55,
@@ -301,12 +266,18 @@ function battle(q) {
     }
     g.fillStyle = "#fff1ae";
     g.fillText("성문 " + Math.max(0, gateHp | 0), 425, 140);
-    if (!alive(0).length) return end(false);
-    if (!alive(1).length && gateHp <= 0 && alive(0).some((u) => u.x > 550))
+    if (!alive(0).some((u) => u.person)) return end(false);
+    if (
+      !alive(1).length &&
+      gateHp <= 0 &&
+      alive(0).some((u) => u.person && u.x > 550)
+    )
       return end(true);
     if (!alive(1).length)
       info.textContent =
-        "수비대가 무너졌습니다. 성문을 부수고 성으로 진입하세요";
+        gateHp > 0
+          ? "수비대가 무너졌습니다. 성문을 부수세요."
+          : "성문 돌파 · 왕궁으로 이동하세요.";
     requestAnimationFrame(tick);
   }
   win.showModal();

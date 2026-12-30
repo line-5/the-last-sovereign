@@ -94,13 +94,14 @@ function start(s, loadingWorld = false) {
       p.Y = k.Y;
       p.loc = k.id;
     }
+  if (!loadingWorld) initCampaign();
   refreshHUD();
   cam = { x: king.X, y: king.Y };
   home();
   notify(
     W < 690
       ? "드래그로 관찰 · 두 손가락으로 확대 · ? 도움말"
-      : "WASD 시점 이동　·　우클릭 통치자 이동　·　Q 망원경　·　F 복귀",
+      : "WASD 시점 이동　·　우클릭 통치자 이동　·　Q 세계 지도　·　F 복귀",
   );
 }
 function move(id) {
@@ -143,6 +144,7 @@ function step(dt) {
   let half = Math.floor(t / 720);
   t += dt * 3;
   bureaucracy(dt * 3);
+  trainStep(dt);
   if (half !== Math.floor(t / 720)) {
     eat();
     if (finished) return;

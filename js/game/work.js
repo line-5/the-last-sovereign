@@ -1,6 +1,7 @@
 function workers() {
   return people.filter(
-    (p) => p !== king && age(p) >= 18 && age(p) < 75 && !office(p),
+    (p) =>
+      p !== king && age(p) >= 18 && age(p) < 75 && !office(p) && !p.company,
   );
 }
 function staff(i) {

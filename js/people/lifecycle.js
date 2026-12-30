@@ -37,6 +37,7 @@ function welcome(candidate) {
   p.job = candidate.job;
   people.push(p);
   arrivals++;
+  reconcileService();
   writeLog(p.name + " 이주 · " + label(p), [p.id]);
 }
 function monthly() {
@@ -103,6 +104,7 @@ function monthly() {
     home();
   }
   if (selected?.died != null) home();
+  reconcileService();
   syncOffices();
   for (let p of people) {
     if (age(p) === 18 && Math.floor((d - p.born) % 360) < 30)
@@ -156,6 +158,11 @@ function monthly() {
 }
 function advance(n) {
   if (finished) return;
+  if (ST().dispute) {
+    $("book").close();
+    stateUI("정쟁");
+    return;
+  }
   const startCount = people.length,
     bb = births,
     dd = deaths,

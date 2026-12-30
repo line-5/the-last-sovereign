@@ -58,6 +58,7 @@ function choose(id) {
 function cancelBuild() {
   closeBrush();
   roadMode = false;
+  wallMode = 0;
   roadLine = [];
   roadStart = null;
   rotation = 0;
@@ -85,7 +86,7 @@ function lot(id, l, dim, rot = rotation) {
 }
 function problem(b, staticOnly = false) {
   if (b.cells.some((k) => !k)) return "지도 경계 밖";
-  if (b.cells.some((k) => k.structure || k.site != null))
+  if (b.cells.some((k) => k.structure || k.site != null || k.wall))
     return "다른 건물과 겹침";
   if (b.cells.some((k) => k.h < 3 || k.h > 8)) return "수면 또는 산지";
   if (b.cells.some((k) => k.ore || k.obj === "rock")) return "광맥 또는 바위";

@@ -1444,3 +1444,149 @@ dialog::backdrop {
 .meter progress.low::-webkit-progress-value {
   background: linear-gradient(#ffd094, #cf6548);
 }
+#realm {
+  max-height: 94dvh;
+  overscroll-behavior: contain;
+}
+#realm.cartography {
+  width: min(860px, 96vw);
+}
+#realm .sea {
+  display: block;
+  width: 100%;
+  max-height: 45dvh;
+  object-fit: fill;
+  image-rendering: pixelated;
+  border: 1px solid #a49162;
+  border-radius: 10px;
+  margin: 10px 0;
+  touch-action: pan-y;
+}
+#realm .nations {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+#realm .nations button:disabled {
+  background: #f1cc86;
+  color: #132c36;
+  opacity: 1;
+}
+#realm .treaties,
+#realm .recruit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+#realm .recruit input {
+  flex: 1;
+  min-width: 100px;
+}
+#realm .danger:enabled {
+  background: #923f36;
+  color: #fff2cd;
+  border-color: #ce8662;
+}
+#realm .ruling {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 12px;
+  text-align: left;
+  margin: 6px 0;
+  white-space: normal;
+}
+#realm .ruling small {
+  display: block;
+  margin-top: 6px;
+  color: #bcd4cf;
+  line-height: 1.6;
+}
+#realm .line5 > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#realm .line5 {
+  display: flex;
+  gap: 5px;
+}
+#realm .hint {
+  line-height: 1.6;
+  margin: 8px 0;
+}
+#realm small {
+  line-height: 1.5;
+}
+#realm.cartography p {
+  margin: 7px 0;
+}
+@media (max-width: 620px) {
+  #realm .nations button,
+  #realm .line5 button,
+  #realm .treaties button {
+    padding: 7px 5px;
+    font-size: 12px;
+  }
+  #realm .line5,
+  #realm.cartography p {
+    font-size: 13px;
+  }
+  #realm .recruit input {
+    width: 95px;
+  }
+  #realm .nations button {
+    white-space: normal;
+  }
+  #realm .sea {
+    max-height: none;
+  }
+}
+.academy {
+  position: fixed;
+  z-index: 88;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(600px, 95vw);
+  background: #0c202afc;
+  box-shadow: 0 12px 40px #07171a80;
+  border: 1px solid #b09a64;
+  border-radius: 14px;
+  padding: 12px;
+}
+.academy canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+  margin: 10px 0;
+  border-radius: 6px;
+}
+.academy .row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.academy .row b {
+  flex: 1;
+  align-self: center;
+  color: #ffe1a3;
+  overflow-wrap: anywhere;
+}
+.academy small {
+  font-size: 12px;
+}
+#realm .line5 select {
+  max-width: 48%;
+}
+#realm .line5 span ~ select:not(:last-child) {
+  max-width: 30%;
+}
+#realm .row button:disabled.danger,
+#realm .row:not(:first-of-type) > button:disabled {
+  background: #273b41;
+  color: #a0aeaa;
+  opacity: 0.65;
+}

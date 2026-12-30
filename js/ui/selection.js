@@ -18,6 +18,15 @@ function panel() {
   )
     ? "우선 지정 해제"
     : "우선 작업지 지정";
+  if (l.wall && !p.name) {
+    $("kind").textContent = "방어 시설";
+    $("who").textContent = isRoad(l) ? "성문" : "성벽";
+    $("desc").textContent =
+      "인접 연결 " + neighbors(l).filter((k) => k.wall).length + "칸";
+    $("stats").textContent =
+      "성벽 총 " + eco.walls.length + "칸 · 건설 도감에서 철거";
+    return;
+  }
   if (l.site != null && !p.name) {
     let b = projects.find((v) => v.id === l.site);
     $("kind").textContent = "공사 현장";

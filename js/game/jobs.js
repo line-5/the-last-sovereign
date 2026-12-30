@@ -67,7 +67,7 @@ function manageActivity(p, dt) {
   return false;
 }
 function seekJob(p) {
-  if (office(p) || age(p) < 18 || age(p) >= 75) return false;
+  if (p.company || office(p) || age(p) < 18 || age(p) >= 75) return false;
   if (p.duty === 4 && findHaul(p)) return true;
   if (p.duty === 5 && (findBuild(p) || findHaul(p))) return true;
   if (p.duty < 0 || p.duty == null) {

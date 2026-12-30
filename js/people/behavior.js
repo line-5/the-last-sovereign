@@ -20,6 +20,9 @@ function decide(p) {
   } else if (age(p) < 3) {
     act = "휴식";
     dest = homeLots;
+  } else if (p.company) {
+    muster(p, hour);
+    return;
   } else if (attend(p, hour)) return;
   else if (seekJob(p)) return;
   else if (p.duty >= 0 && (p.social >= 19 || p.social < 5) && chooseWork(p))
@@ -104,6 +107,14 @@ function lifeStep(p, dt) {
     return;
   }
   if (p.path.length) return;
+  if (inYard(p) && p.food >= 24 && p.energy >= 22) {
+    p.social = Math.min(100, p.social + dt);
+    return;
+  }
+  if (inYard(p)) {
+    p.wait = 0;
+    delete p.yard;
+  }
   if (p.target != null) {
     tend(p);
     if (p.wait <= dt) collect(p);
@@ -150,10 +161,11 @@ function appearance(p) {
   if (p.skin != null) config.skin = p.skin;
   if (age(p) >= 65) config.hairColor = 9;
   if (p === king && ST().look) Object.assign(config, ST().look);
+  if (p.company) return uniform(p);
   return config;
 }
 function person(p) {
-  if (p.inside != null || (p === king && atDesk())) return;
+  if (p.inside != null || (p === king && atDesk()) || inYard(p)) return;
   let child = age(p) < 18,
     role =
       p === king ? "ruler" : child ? "child" : age(p) >= 65 ? "elder" : p.job;
@@ -217,6 +229,7 @@ function statusOf(p) {
           : "외출 중";
   if (p.inside != null) return "집 안 · " + p.action;
   if (p.returning) return "귀가 중";
+  if (p.company) return militaryStatus(p);
   if (p.pick != null || p.cargo != null) {
     let q = shipment(p);
     return q

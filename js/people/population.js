@@ -3,7 +3,6 @@ const C = CharLib(),
     "farmer",
     "merchant",
     "lumberjack",
-    "guard",
     "scholar",
     "miner",
     "smith",
@@ -57,11 +56,13 @@ const age = (p) => Math.floor(((p.died ?? day()) - p.born) / 360),
         ? "통치자"
         : age(p) < 18
           ? "어린이"
-          : office(p)
-            ? POSTS[office(p)]
-            : age(p) >= 75
-              ? "은퇴한 " + C.PRESETS[p.job][0]
-              : C.PRESETS[p.job][0];
+          : p.company
+            ? rankOf(p)
+            : office(p)
+              ? POSTS[office(p)]
+              : age(p) >= 75
+                ? "은퇴한 " + C.PRESETS[p.job][0]
+                : C.PRESETS[p.job][0];
 const dwellings = () =>
     houses.filter(
       (h) => !school(h) && /_(wood|thatch|stone|noble|palace)/.test(h.arch),
