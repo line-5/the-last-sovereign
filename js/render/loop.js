@@ -46,7 +46,6 @@ function draw(now) {
   c.translate(-cam.x, -cam.y);
   c.drawImage(atlas, 0, 0);
   paintRoad(c);
-  townFlag(c);
   realmLayer(c);
   zones(c, cx, cy);
   construction(c);
@@ -130,6 +129,16 @@ function draw(now) {
             ? 0.42
             : 1,
         });
+        if (school(p)) {
+          rect(c, p.X - 10, p.Y - 14, 20, 8, "#3c281c");
+          rect(c, p.X - 9, p.Y - 13, 18, 6, "#eed695");
+          c.save();
+          c.font = "bold 5px Sovereign";
+          c.fillStyle = "#422618";
+          c.textAlign = "center";
+          c.fillText("학교", p.X, p.Y - 8);
+          c.restore();
+        }
         if (p.arch.includes("_farm")) {
           plotArt(c, p);
           if (
@@ -151,6 +160,7 @@ function draw(now) {
       }
     }
   }
+  townFlag(c);
   HarvestAssets.drawParticles(c);
   workSigns(c);
   preview(c);

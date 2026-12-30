@@ -346,7 +346,7 @@ function CharLib() {
       moving = anim === "walk" || anim === "run" || anim === "carry",
       run = anim === "run";
     const bob = moving
-        ? Math.round(Math.abs(Math.sin(ph)) * (run ? 2 : 1))
+        ? 0
         : anim === "idle" && f > 1
           ? 1
           : 0,
@@ -799,7 +799,7 @@ function CharLib() {
   ) {
     ctx.save();
     ctx.imageSmoothingEnabled = false;
-    ctx.translate(Math.round(x), Math.round(y));
+    ctx.translate(x, y);
     ctx.scale(scale, scale);
     if (shadow) {
       ctx.fillStyle = "#14202255";

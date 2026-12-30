@@ -95,7 +95,7 @@ function stateUI(tab = "군주") {
         POSTS[k],
         [
           ["", "공석"],
-          ...workers().map((p) => [
+          ...eligible().map((p) => [
             p.id,
             `${p.name} (능력 ${skill(p.id)}, 탐욕 ${greed(p.id)}, 호감 ${s.mem[p.id]?.like ?? 50})`,
           ]),
@@ -103,7 +103,18 @@ function stateUI(tab = "군주") {
         s.min[k] ?? "",
         (v) => appoint(k, v),
       );
-    for (const k in s.fac) row(k + " 지지 " + Math.round(s.fac[k]));
+    for (const k in s.fac) {
+      const group = people.filter((p) => faction(p) === k);
+      node(
+        "h3",
+        k + " · " + group.length + "명　지지 " + Math.round(s.fac[k]),
+        win,
+      );
+      for (const p of group)
+        uiBtn(row(p.name + " · " + age(p) + "세 · " + label(p)), "인물", () =>
+          profile(p.id),
+        );
+    }
     for (const id of Object.values(s.min))
       row(archive[id].name + "의 기억: " + (s.mem[id]?.log.join(" / ") || ""));
     row(

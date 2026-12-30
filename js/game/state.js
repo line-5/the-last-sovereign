@@ -43,7 +43,8 @@ function talent(id, salt) {
   let n = Math.imul((p?.look ?? id) ^ salt, 2654435761);
   return ((n ^ (n >>> 16)) >>> 0) % 10;
 }
-const skill = (id) => talent(id, 31),
+const skill = (id) =>
+    Math.min(10, talent(id, 31) + (archive[id]?.education || 0)),
   greed = (id) => talent(id, 173),
   leadership = (id) => talent(id, 419),
   clampP = (v) => Math.max(0, Math.min(100, v));
@@ -59,6 +60,7 @@ const soldiers = () => {
 function appoint(k, id) {
   const s = ST(),
     old = s.min[k];
+  if (id !== "" && !eligible().includes(archive[+id])) return;
   if (old != null) remember(old, POSTS[k] + "에서 해임됨", -25);
   if (id === "") delete s.min[k];
   else {
@@ -67,6 +69,7 @@ function appoint(k, id) {
     s.min[k] = +id;
     remember(+id, POSTS[k] + "에 임명됨", 20);
   }
+  syncOffices();
 }
 function setTax(n) {
   const s = ST(),
@@ -82,7 +85,8 @@ function stateDay() {
     m = s.min,
     L = s.laws;
   s.days++;
-  for (const k in m) if (!workers().includes(archive[m[k]])) delete m[k];
+  for (const k in m) if (!eligible().includes(archive[m[k]])) delete m[k];
+  syncOffices();
   if (s.gen != null && !workers().includes(archive[s.gen])) s.gen = null;
   const guards = staffGuards();
   const income = Math.round(

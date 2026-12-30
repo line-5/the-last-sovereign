@@ -15,6 +15,7 @@ function construction(c) {
         l.X,
         l.Y + 8,
       );
+    fence(c, b, false);
     A.draw(c, b.arch, x, y, {
       rot: b.rot,
       scale: 0.5,
@@ -22,17 +23,15 @@ function construction(c) {
       alpha: 0.16 + 0.74 * b.progress,
       shadow: false,
     });
-    for (let i of [-16, 0, 16]) rect(c, x + i, y - 19, 2, 25, "#674630");
-    for (let j of [-16, -7, 1]) rect(c, x - 18, y + j, 37, 2, "#c89559");
-    let ratio = projectRatio(b);
-    rect(c, x - 21, y - 29, 42, 6, "#11242c");
-    rect(
+    fence(c, b, true);
+    gauge(
       c,
-      x - 20,
-      y - 28,
-      40 * ratio,
-      4,
-      b.delivered < b.total ? "#f6c973" : "#62d6a5",
+      x - 21,
+      Math.min(...b.cells.map((l) => l.Y)) - 30,
+      42,
+      5,
+      projectRatio(b),
+      b.delivered < b.total ? "#efb557" : "#6bc99e",
     );
   }
 }
@@ -158,4 +157,69 @@ function showLogistics(root, row, win) {
       cam.y = b.Y;
     });
   }
+}
+function gauge(c, x, y, w, h, f, col) {
+  c.save();
+  c.translate(x, y);
+  const fill = (x, y, w, h, s) => {
+    c.fillStyle = s;
+    c.fillRect(x, y, w, h);
+  };
+  fill(-1, -1, w + 2, h + 2, "#17242a");
+  fill(0, 0, w, h, "#a88a54");
+  fill(0.5, 0.5, w - 1, h - 1, "#132329");
+  let width = clamp(f, 0, 1) * (w - 2);
+  fill(1, 1, width, h - 2, col);
+  fill(1, 1, width, 0.5, "#ffffff99");
+  for (let i = 1; i < 4; i++)
+    fill((w * i) / 4, 0.6, 0.45, h - 1.2, "#13232980");
+  fill(-0.6, h / 2 - 0.5, 1, 1, "#ffe198");
+  fill(w - 0.4, h / 2 - 0.5, 1, 1, "#ffe198");
+  c.restore();
+}
+function fence(c, b, front) {
+  const cells = new Set(b.cells.map((l) => l.id));
+  for (let l of b.cells)
+    for (let s of [-1, 1]) {
+      const d = front ? 1 : -1;
+      if (cells.has(get(l.x + (s === d ? d : 0), l.y + (s === d ? 0 : d))?.id))
+        continue;
+      c.save();
+      c.translate(l.X, l.Y + 8 * d);
+      c.scale(s, 1);
+      for (let h of [3, 7]) {
+        poly(
+          c,
+          s === 1 ? "#865333" : "#603c2b",
+          0,
+          -h,
+          16,
+          -h - 8 * d,
+          16,
+          2 - h - 8 * d,
+          0,
+          2 - h,
+        );
+        poly(
+          c,
+          "#e1b77b",
+          0,
+          -h,
+          16,
+          -h - 8 * d,
+          16,
+          0.7 - h - 8 * d,
+          0,
+          0.7 - h,
+        );
+      }
+      for (let x of [0, 8, 16]) {
+        let y = (-x * d) / 2;
+        rect(c, x - 1, y - 9, 2, 10, "#482f23");
+        rect(c, x - 1, y - 9, 1, 9, "#c69054");
+        poly(c, "#ffdc9a", x - 1.5, y - 9, x, y - 10, x + 1.5, y - 9, x, y - 8);
+        rect(c, x - 1, y - 6, 1, 1, "#372a23");
+      }
+      c.restore();
+    }
 }

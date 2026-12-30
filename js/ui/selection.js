@@ -151,12 +151,7 @@ function home() {
   cam.y = king.Y;
 }
 function lens() {
-  scoped = !scoped;
-  $("scope").classList.toggle("on", scoped);
-  if (scoped) {
-    oldZ = z;
-    zoom(z * 1.85);
-  } else zoom(oldZ);
+  observe(0);
 }
 function zoom(n, x = W / 2, y = H / 2) {
   let k = clamp(n, 0.32, 6);

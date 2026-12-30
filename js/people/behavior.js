@@ -20,7 +20,8 @@ function decide(p) {
   } else if (age(p) < 3) {
     act = "휴식";
     dest = homeLots;
-  } else if (seekJob(p)) return;
+  } else if (attend(p, hour)) return;
+  else if (seekJob(p)) return;
   else if (p.duty >= 0 && (p.social >= 19 || p.social < 5) && chooseWork(p))
     return;
   else if (company || p.social < 19) {
@@ -43,7 +44,8 @@ function decide(p) {
   } else if (
     !(p.duty >= 0) &&
     age(p) >= 18 &&
-    age(p) < 65 &&
+    !office(p) &&
+    age(p) < 75 &&
     rand() <
       (p.trait === traits[0] ? 0.87 : p.trait === traits[5] ? 0.32 : 0.61)
   ) {
@@ -82,6 +84,10 @@ function decide(p) {
         : 6 + rand() * 3;
 }
 function lifeStep(p, dt) {
+  if (p.target != null && p.duty > 0 && !validSource(tiles[p.target], p.duty)) {
+    release(p);
+    p.path = [];
+  }
   if (manageActivity(p, dt)) return;
   p.food = clamp(p.food - dt * 0.85, 0, 100);
   p.energy = clamp(p.energy - dt * (p.path.length ? 0.8 : 0.53), 0, 100);
@@ -101,6 +107,17 @@ function lifeStep(p, dt) {
   if (p.target != null) {
     tend(p);
     if (p.wait <= dt) collect(p);
+  }
+  if (
+    p.action === "수업" &&
+    p.schoolDay !== day() &&
+    age(p) < 18 &&
+    (t / 60) % 24 >= 8 &&
+    (t / 60) % 24 < 15
+  ) {
+    p.schoolDay = day();
+    p.study = (p.study || 0) + 1;
+    p.education = Math.min(4, Math.floor(p.study / 5));
   }
   if (p.action === "식사" && p.fed !== false)
     p.food = clamp(p.food + dt * 12, 0, 100);
@@ -171,7 +188,7 @@ function person(p) {
     config.item = "none";
     cargoArt(p, true);
   }
-  C.draw(ctx, config, Math.round(p.X * z) / z, Math.round(p.Y * z) / z, {
+  C.draw(ctx, config, p.X, p.Y, {
     scale: size,
     dir,
     anim,
@@ -220,13 +237,13 @@ function statusOf(p) {
       return "빈 고랑 대기";
   }
   return p.path.length
-    ? {
+    ? ({
         휴식: "귀가 중",
         식사: "식사하러 이동",
         작업: "일터로 이동",
         대화: "만나러 이동",
         산책: "산책 중",
-      }[p.action]
+      }[p.action] ?? p.action + " 이동 중")
     : p.action;
 }
 function thought(p) {

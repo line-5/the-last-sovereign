@@ -158,23 +158,33 @@ function world() {
   }
 }
 function townFlag(a) {
-  let { X: x, Y: y } = get(63, 63);
+  let x = castle.X - 12, y = castle.Y - 25;
   rect(a, x - 13, y - 47, 2, 46, "#68472d");
   rect(a, x - 14, y - 50, 4, 4, "#ffdc73");
-  poly(
-    a,
-    ST().flag,
-    x - 11,
-    y - 46,
-    x + 10,
-    y - 46,
-    x + 5,
-    y - 40,
-    x + 10,
-    y - 34,
-    x - 11,
-    y - 34,
-  );
-  rect(a, x - 5, y - 44, 3, 8, "#ffda72");
-  rect(a, x - 8, y - 41, 9, 2, "#ffda72");
+  waveBanner(a, x - 11, y - 46, ST().flag, wind / 320);
+}
+function waveBanner(c, x, y, color, time) {
+  c.save();
+  c.translate(x, y);
+  for (let i = 0; i < 42; i++) {
+    let u = i / 42,
+      w = Math.sin(9 * u - time),
+      dy = u * (w * 2 + 1) - i * 0.06;
+    let h = 12 - (u > 0.73 ? (u - 0.73) * 21 : 0);
+    c.fillStyle = color;
+    c.fillRect(i * 0.5, dy, 0.6, h);
+    c.fillStyle = Math.cos(9 * u - time) > 0.12 ? "#fff2bf35" : "#1a182845";
+    c.fillRect(i * 0.5, dy, 0.6, h);
+    c.fillStyle = "#ffd77f";
+    c.fillRect(i * 0.5, dy, 0.6, 0.55);
+    c.fillRect(i * 0.5, dy + h - 0.5, 0.6, 0.5);
+    if (i >= 6 && i <= 24)
+      c.fillRect(
+        i * 0.5,
+        dy + (i >= 13 && i <= 17 ? 2 : 5),
+        0.6,
+        i >= 13 && i <= 17 ? 8 : 2,
+      );
+  }
+  c.restore();
 }

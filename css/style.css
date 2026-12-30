@@ -1403,3 +1403,44 @@ dialog::backdrop {
     padding: 6px;
   }
 }
+#ageChoice:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+#ageChoice input {
+  padding: 4px 8px;
+  margin: 0;
+}
+.radar {
+  display: block;
+  width: min(100%, 340px);
+  height: auto;
+  margin: auto;
+  background: radial-gradient(ellipse, #173846, #0c202b);
+  border-radius: 14px;
+}
+.civic {
+  width: min(390px, 94vw);
+  padding: 22px;
+  border: 1px solid #b79960;
+}
+.meter progress {
+  appearance: none;
+  height: 11px;
+  border: 1px solid #597177;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #071a22;
+}
+.meter progress::-webkit-progress-bar {
+  background: #071a22;
+}
+.meter progress::-webkit-progress-value {
+  background: linear-gradient(#ace3c6, #4fbaa0 50%, #308478 51%, #4dbaa0);
+}
+.meter progress[value^="-"]::-webkit-progress-value,
+.meter progress.low::-webkit-progress-value {
+  background: linear-gradient(#ffd094, #cf6548);
+}

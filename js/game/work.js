@@ -1,5 +1,7 @@
 function workers() {
-  return people.filter((p) => p !== king && age(p) >= 18 && age(p) < 65);
+  return people.filter(
+    (p) => p !== king && age(p) >= 18 && age(p) < 75 && !office(p),
+  );
 }
 function staff(i) {
   return workers().filter((p) => p.duty === i);
@@ -56,7 +58,8 @@ function chooseWork(p) {
     !(i >= 0 && i < 4) ||
     !allotment(p, i) ||
     age(p) < 18 ||
-    age(p) >= 65 ||
+    age(p) >= 75 ||
+    office(p) ||
     p === king ||
     eco.stock[i] + inbound(i) >= limits()[i]
   )
@@ -234,6 +237,8 @@ function sources(i) {
   return terrainStock.filter(
     (l) =>
       !l.structure &&
+      l.site == null &&
+      (l.stock ?? 1) > 0 &&
       (i === 1
         ? l.obj === "tree"
         : i === 2

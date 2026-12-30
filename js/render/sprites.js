@@ -30,13 +30,13 @@ function workSigns(c) {
       let f = phaseOf(p),
         x = p.X - 5,
         y = p.Y - 15;
-      rect(c, x, y, 11, 2, "#17272b");
-      rect(
+      gauge(
         c,
-        x + 0.5,
-        y + 0.5,
-        10 * f,
-        1,
+        x - 3,
+        y - 3,
+        16,
+        3,
+        f,
         ["#ffe28a", "#ecb06b", "#dbded6", "#76e2c5"][p.duty],
       );
     }

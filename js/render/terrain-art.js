@@ -91,6 +91,7 @@ function stack(c, x, y, q, cart = false) {
     k = oreKey[q.ore],
     H = HarvestAssets,
     s = cart ? 0.36 : 0.5;
+  if (q.i === 1) s = cart ? 0.44 : 0.62;
   if (!k) {
     H.draw(
       c,
@@ -149,6 +150,31 @@ function surface(c, l) {
     }
   }
   if (road) return;
+  if (moss) {
+    c.save();
+    c.translate(x, y);
+    c.scale(0.5, 0.5);
+    for (let j = 0; j < 46; j++) {
+      const a = r() * 28 - 14,
+        b = r() * 28 - 14,
+        i = a - b,
+        k = (a + b) * 0.5;
+      rect(
+        c,
+        i,
+        k,
+        1 + Math.floor(r() * 3),
+        1,
+        r() < 0.5 ? "#ffed983e" : "#29492640",
+      );
+      if (r() < 0.05) {
+        rect(c, i, k - 2, 1, 3, "#38623b");
+        rect(c, i + 1, k - 1, 1, 2, "#69933b");
+        rect(c, i, k - 3, 1, 1, r() < 0.12 ? "#fff1b4" : "#c0d46f");
+      }
+    }
+    c.restore();
+  }
   for (let k = 0; k < (water ? 5 : moss ? 14 : 9); k++) {
     let u = r() * 13 - 6.5,
       v = r() * 13 - 6.5,

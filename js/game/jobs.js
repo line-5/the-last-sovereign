@@ -14,7 +14,7 @@ function manageActivity(p, dt) {
     p.action === "산책" &&
     !p.path.length &&
     age(p) >= 18 &&
-    age(p) < 65 &&
+    age(p) < 75 &&
     p.inside == null &&
     p.food >= 40 &&
     p.energy >= 35 &&
@@ -67,7 +67,7 @@ function manageActivity(p, dt) {
   return false;
 }
 function seekJob(p) {
-  if (age(p) < 18 || age(p) >= 65) return false;
+  if (office(p) || age(p) < 18 || age(p) >= 75) return false;
   if (p.duty === 4 && findHaul(p)) return true;
   if (p.duty === 5 && (findBuild(p) || findHaul(p))) return true;
   if (p.duty < 0 || p.duty == null) {

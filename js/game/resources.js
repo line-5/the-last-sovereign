@@ -121,6 +121,7 @@ function eat() {
   }
 }
 function closeDay() {
+  calendar();
   eco.trips = 0;
   eco.report = { got: [...eco.ledger], used: eco.used, wasted: eco.wasted };
   eco.ledger = [0, 0, 0, 0];

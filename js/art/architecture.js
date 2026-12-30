@@ -510,7 +510,7 @@ function ArchLib() {
     });
     b.fence(-44, 34, 34, 1);
   });
-  add("noble_02", "귀족 저택 2", (b) => {
+  add("noble_02", "왕립 학교", (b) => {
     tower(b, -44, -30, 20, 58);
     house(b, {
       w: 58,

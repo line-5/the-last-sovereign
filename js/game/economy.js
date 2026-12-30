@@ -19,6 +19,7 @@ function limits() {
   return [90 + 120 * n, 120 + 150 * n, 120 + 150 * n, 80 + 100 * n];
 }
 function bill(id) {
+  if (id === "building_noble_02") return [18, 10, 0];
   let k = id.slice(9).replace(/_0\d$/, "");
   return (
     {
@@ -59,6 +60,7 @@ function shortage(id) {
     .join(", ");
 }
 function benefits(id) {
+  if (id === "building_noble_02") return "6~17세 교육 · 행정 능력 향상";
   let k = id.slice(9).replace(/_0\d$/, "");
   return (
     {

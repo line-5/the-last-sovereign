@@ -15,7 +15,7 @@ function newChild(p) {
   births++;
   writeLog(n + " 출생 · 부모 " + p.name + " · " + q.name, [id, p.id, q.id]);
 }
-function welcome() {
+function welcome(candidate) {
   let homeList = dwellings(),
     dest = homeList
       .map((b, i) => ({
@@ -28,12 +28,13 @@ function welcome() {
   if (!dest) return;
   let loc = chooseOne(dest.spots),
     id = archive.length,
-    base = chooseOne(names),
+    base = candidate.name,
     n = base,
     k = 2;
   while (archive.some((p) => p.name === n)) n = base + " " + k++;
   let p = { id, name: n, X: loc.X, Y: loc.Y, loc: loc.id, path: [] };
-  setup(p, 19 + Math.floor(rand() * 10), [], dest.i);
+  setup(p, candidate.age, [], dest.i);
+  p.job = candidate.job;
   people.push(p);
   arrivals++;
   writeLog(p.name + " 이주 · " + label(p), [p.id]);
@@ -43,20 +44,12 @@ function monthly() {
     old = king;
   if (
     migration &&
-    d >= 3600 &&
-    d % 720 === 0 &&
+    (d === 30 || d % 90 === 0) &&
     people.length &&
-    people.length + people.filter((p) => p.due).length <
-      Math.min(24, capacity())
-  ) {
-    let young = people.filter((p) => age(p) < 45);
-    if (
-      people.length < 13 ||
-      young.length < 9 ||
-      !young.some((p) => p.partner != null && age(p) >= 19)
-    )
-      welcome();
-  }
+    !eco.petition &&
+    people.length + people.filter((p) => p.due).length < capacity()
+  )
+    requestEntry();
   for (let p of [...people]) {
     if (p.due && p.due <= d) newChild(p);
     if (age(p) < p.life) continue;
@@ -110,6 +103,7 @@ function monthly() {
     home();
   }
   if (selected?.died != null) home();
+  syncOffices();
   for (let p of people) {
     if (age(p) === 18 && Math.floor((d - p.born) % 360) < 30)
       writeLog(p.name + " 성년 · " + label(p), [p.id]);
@@ -179,7 +173,13 @@ function advance(n) {
       p.goal = null;
     }
   $("summary").textContent =
-    (finished ? "통치 종료 · " : t < target ? "위기 발생으로 중단 · " : "") +
+    (finished
+      ? "통치 종료 · "
+      : eco.petition
+        ? "이주 신청 대기 · "
+        : t < target
+          ? "위기 발생으로 중단 · "
+          : "") +
     startCount +
     "명 → " +
     people.length +

@@ -57,11 +57,15 @@ const age = (p) => Math.floor(((p.died ?? day()) - p.born) / 360),
         ? "통치자"
         : age(p) < 18
           ? "어린이"
-          : age(p) >= 65
-            ? "은퇴한 " + C.PRESETS[p.job][0]
-            : C.PRESETS[p.job][0];
+          : office(p)
+            ? POSTS[office(p)]
+            : age(p) >= 75
+              ? "은퇴한 " + C.PRESETS[p.job][0]
+              : C.PRESETS[p.job][0];
 const dwellings = () =>
-    houses.filter((h) => /_(wood|thatch|stone|noble|palace)/.test(h.arch)),
+    houses.filter(
+      (h) => !school(h) && /_(wood|thatch|stone|noble|palace)/.test(h.arch),
+    ),
   capacity = () => dwellings().length * 5;
 function writeLog(msg, ids) {
   events.unshift({ d: day(), msg, ids });
@@ -71,7 +75,7 @@ function setup(p, years, parents = [], res = 0) {
   let trait = chooseOne(traits);
   Object.assign(p, {
     born: day() - years * 360 - (years ? Math.floor(rand() * 12) * 30 : 0),
-    life: Math.max(years + 1, 63 + Math.floor(rand() * 29)),
+    life: Math.max(years + 1, 68 + Math.floor(rand() * 31)),
     trait,
     parents,
     res,
@@ -103,7 +107,22 @@ function founders() {
   migration = true;
   births = deaths = heirLog = 0;
   finished = false;
-  let ages = [32, 30, 37, 10, 35, 25, 28, 7, 42, 69, 44, 16, 65, 21],
+  let ages = [
+      32,
+      30,
+      rollAge(32, 42),
+      rollAge(4, 12),
+      rollAge(32, 44),
+      rollAge(20, 30),
+      rollAge(24, 34),
+      7,
+      rollAge(38, 58),
+      rollAge(64, 86),
+      rollAge(37, 55),
+      rollAge(12, 17),
+      rollAge(62, 82),
+      rollAge(18, 36),
+    ],
     clans = [0, 0, 1, 1, 1, 2, 2, 0, 3, 4, 3, 3, 4, 2];
   people.forEach((p, i) =>
     setup(
@@ -121,8 +140,7 @@ function founders() {
     [9, 12],
   ])
     pair(people[i], people[j]);
-  people[9].life = 70;
-  people[9].born = -70 * 360 + 270;
+
   people[5].due = 120;
   people[5].coParent = 6;
   people[1].job = "scholar";

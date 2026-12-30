@@ -86,7 +86,7 @@ function profile(id) {
   root.replaceChildren();
   root.scrollTop = 0;
   let r = node("div", "", root, "bio");
-  portrait(p, r);
+  portrait(p, r); radar(p,root);
   let meta = node("div", "", r);
   node("b", p.name + " · " + age(p) + "세 · " + label(p), meta);
   node(
@@ -179,7 +179,7 @@ function profile(id) {
       let bar = node("progress", "", line);
       bar.max = 100;
       bar.value = p[k];
-      if (p[k] < 40) bar.style.accentColor = "#e98970";
+      if (p[k] < 40) bar.classList.add("low");
       node("b", Math.round(p[k]), line);
     }
     if (p.due) node("small", dateOf(p.due) + " 출산 예정", root);

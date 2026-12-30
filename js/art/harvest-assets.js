@@ -203,33 +203,16 @@
     }
   }
   function log(g, x, y) {
-    /* lies along the 2:1 ground axis */
-    poly(
-      g,
-      [
-        [x - 12, y - 10],
-        [x + 10, y + 1],
-        [x + 10, y + 8],
-        [x - 12, y - 3],
-      ],
-      C.bark,
-    );
-    line(g, x - 12, y - 10, x + 10, y + 1, C.bark2, 2);
-    for (let i = 0; i < 5; i++)
-      line(
-        g,
-        x - 10 + i * 4,
-        y - 7 + i * 2,
-        x - 8 + i * 4,
-        y - 6 + i * 2,
-        C.out,
-      );
-    oval(g, x + 10, y + 4, 3, 4, C.bark);
-    oval(g, x + 10, y + 4, 2, 3, C.wood);
-    oval(g, x + 10, y + 4, 1, 2, C.ring);
-    px(g, x + 10, y + 4, C.pale);
-    line(g, x + 10, y + 4, x + 12, y + 2, C.brown);
-    px(g, x + 9, y + 2, C.pale);
+    for(let i=-12;i<=10;i++){
+      let v=y+Math.floor(i/2)-5;
+      line(g,x+i,v,x+i,v+9,"#3b2820");
+      for(let j=1;j<9;j++)px(g,x+i,v+j,["","#dc9e52","#bf7739","#91532c","#a86331","#784226","#884d25","#62381e","#563320"][j]);
+      if(i%5===0)px(g,x+i,v+4,"#502c18");
+      if(i===-7||i===6)line(g,x+i,v+1,x+i,v+8,"#cfaa73")
+    }
+    oval(g,x+10,y+4,4,5,"#42271c");oval(g,x+10,y+4,3,4,"#f0bf73");
+    oval(g,x+10,y+4,2,3,"#a75c31");oval(g,x+10,y+4,1,2,"#ffd887");
+    line(g,x+11,y+4,x+13,y+2,"#733c21");px(g,x+9,y+1,"#fff0ac");
   }
   function logs(g, n) {
     shadow(g, 14, 3);

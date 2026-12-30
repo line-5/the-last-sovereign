@@ -1,4 +1,4 @@
-const slotKey = "sovereign032";
+const slotKey = "sovereign033";
 function slot() {
   try {
     let s = JSON.parse(readSlot());
@@ -15,7 +15,7 @@ function readSlot() {
   if (memorySlot) return memorySlot;
   try {
     return (
-      localStorage.getItem(slotKey) ||
+      localStorage.getItem(slotKey) || localStorage.getItem("sovereign032") ||
       localStorage.getItem("sovereign008") ||
       localStorage.getItem("sovereign0071")
     );
@@ -36,7 +36,7 @@ function save() {
       b.delivered,
       b.progress,
     ]),
-    schema: 32,
+    schema: 33,
     built: houses.slice(7).map((b) => [b.arch, b.id, b.rot]),
     season,
     seed,
@@ -100,7 +100,7 @@ function restore() {
         }),
       );
     $("intro").close();
-    changeSeason(s.season ?? 1);
+    
     ({
       t,
       archive,
@@ -117,11 +117,11 @@ function restore() {
       scoped,
       oldZ,
     } = s);
-    people = archive.filter((p) => p.died == null);
+    calendar();scoped=false;people = archive.filter((p) => p.died == null);
     king = archive[s.kingId];
-    updateAccess();
+    syncOffices();updateAccess();
     if (!s.schema && !eco.p2) addDepot();
-    if (!finished && lotOf(king) !== castle) settle();
+    if (!finished && (lotOf(king) !== castle || (s.schema !== 33 && houses.some(school)))) settle();
     refreshHUD();
     $("scope").classList.toggle("on", scoped);
     select(king, false);

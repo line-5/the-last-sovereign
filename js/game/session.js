@@ -42,6 +42,7 @@ function start(s, loadingWorld = false) {
       erect(b);
     });
   t = 540;
+  calendar();
   finished = false;
   pace(1);
   scoped = false;
@@ -138,7 +139,7 @@ function neighbors(l) {
   ].filter(Boolean);
 }
 function step(dt) {
-  if (finished) return;
+  if (finished || eco.petition) return;
   let half = Math.floor(t / 720);
   t += dt * 3;
   bureaucracy(dt * 3);

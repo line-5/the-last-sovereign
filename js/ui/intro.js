@@ -4,6 +4,7 @@ let mode = "first",
   site = null;
 function askName(m) {
   mode = m;
+  $("ageChoice").hidden = m === "rename";
   keys = {};
   menu.close();
   $("monarch").value = m === "rename" ? king.name : "";
@@ -41,6 +42,8 @@ $("proceed").onclick = (e) => {
     return;
   }
   if (mode === "new") start(Number(seedInput.value) || 1);
+  if (mode !== "rename")
+    setRoyalAge(Math.round(clamp(+$("crownAge").value || 32, 18, 95)));
   king.name = name;
   if (mode !== "rename") writeLog(name + " 즉위", [king.id]);
   $("monarch").blur();
